@@ -54,7 +54,7 @@ data:
       <!-- Hive metastore thrift service port -->
       <property>
         <name>hive.metastore.uris</name>
-        <value>thrift://hive-metastore:9083</value>
+        <value>thrift://hive-metastore-service.storage.svc.cluster.local:9083</value>
       </property>
 
       <property>
@@ -65,27 +65,3 @@ data:
     </configuration>
 
 
-
-  #    hive-site.xml: |
-  #   <?xml version="1.0"?>
-  #   <?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
-  #   <configuration>
-  #     <!-- JDBC connection to the metastore MySQL database -->
-      # <property>
-      #   <name>javax.jdo.option.ConnectionURL</name>
-      #   <value>jdbc:mysql://mysql-hms-service.storage.svc.cluster.local:3306/metastore?useSSL=false&amp;serverTimezone=UTC</value>
-      #   <description>JDBC URL for the Hive metastore database</description>
-      # </property>
-
-      # <property>
-      #   <name>javax.jdo.option.ConnectionUserName</name>
-      #   <value>${JDBC_USERNAME}</value>
-      # </property>
-
-  # <!-- Hive metastore thrift service port -->
-  #     <property>
-  #       <name>hive.metastore.uris</name>
-  #       <value>thrift://0.0.0.0:9083</value>
-  #     </property>
-  #     <!-- Other production-relevant options could go here (timeouts, pooling, etc.) -->
-  #   </configuration>
