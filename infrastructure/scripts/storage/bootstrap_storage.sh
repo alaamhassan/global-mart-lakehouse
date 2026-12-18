@@ -110,11 +110,14 @@ if ! kubectl -n "$NAMESPACE" wait \
     job/storage-smoke-test \
     --timeout=120s; then
 
-echo "❌ Smoke tests FAILED"
-echo "Fetching job logs..."
-kubectl -n storage logs job/storage-smoke-test
-exit 1
+    echo "❌ Smoke tests FAILED"
+    echo "Fetching job logs..."
+    kubectl -n "$NAMESPACE" logs job/storage-smoke-test
+    exit 1
 fi
+
+# Delete smoke test 
+kubectl -n "$NAMESPACE" delete job/storage-smoke-test
 
 # -------------------------- SUCCESS MESSAGE ---------------------------
 echo "======================================================"
