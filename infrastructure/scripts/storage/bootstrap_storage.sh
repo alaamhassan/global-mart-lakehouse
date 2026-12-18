@@ -62,7 +62,7 @@ apply "Applying Hive Metastore" \
 # ------------------------------ MINIO ---------------------------------
 apply "Applying MINIO" \
     "infrastructure/manifests/storage/minio" \
-    "minio-service.yaml" \
+    "minio-headless.yaml" \
     "minio-statefulset.yaml"
 
 
@@ -105,7 +105,6 @@ kubectl -n storage delete job storage-smoke-test --ignore-not-found
 kubectl -n storage apply -f infrastructure/manifests/tools/storage-smoke-test.yaml
 
 # Wait for the job to complete (success or failure)
-# runs ONLY if exit code == 0
 if ! kubectl -n storage wait \
     --for=condition=complete \
     job/storage-smoke-test \
