@@ -34,7 +34,8 @@ delete "HIVE METASTORE & MinIO & MySQL SERVICES" \
     "service" \
     "hive-metastore-service" \
     "mysql-hms-headless" \
-    "minio-headless"
+    "minio-headless" \
+    "minio-service"
 
 # -------------------------- DELETING HIVE METASTORE CONFIMAP---------------------------
 delete "Hive Metastore Configmap"  \

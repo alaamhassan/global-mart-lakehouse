@@ -63,6 +63,7 @@ apply "Applying Hive Metastore" \
 apply "Applying MINIO" \
     "infrastructure/manifests/storage/minio" \
     "minio-headless.yaml" \
+    "minio-service.yaml" \
     "minio-statefulset.yaml"
 
 
