@@ -82,13 +82,13 @@ echo "======================================================"
 echo "======================================================"
 echo "⏳ Waiting for storage components to be READY"
 echo "======================================================"
-kubectl -n storage wait \
+kubectl -n "$NAMESPACE" wait \
     --for=condition=ready \
     pod\
     -l app="$MYSQL_APP"\
     --timeout=180s
 
-kubectl -n storage wait \
+kubectl -n "$NAMESPACE" wait \
     --for=condition=ready \
     pod\
     -l app="$MINIO_APP"\
@@ -99,13 +99,13 @@ echo " Running Storage Smoke Tests"
 echo "=================================================================="
 
 # Always delete the job first so it be re-run safely
-kubectl -n storage delete job storage-smoke-test --ignore-not-found
+kubectl -n "$NAMESPACE" delete job storage-smoke-test --ignore-not-found
 
 # Apply the smoke test job
-kubectl -n storage apply -f infrastructure/manifests/tools/storage-smoke-test.yaml
+kubectl -n "$NAMESPACE" apply -f infrastructure/manifests/tools/storage-smoke-test.yaml
 
 # Wait for the job to complete (success or failure)
-if ! kubectl -n storage wait \
+if ! kubectl -n "$NAMESPACE" wait \
     --for=condition=complete \
     job/storage-smoke-test \
     --timeout=120s; then
