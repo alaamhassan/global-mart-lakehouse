@@ -31,7 +31,7 @@ spec:
       #initContainer: runs schema initialization using schematool (only runs once before main container)
       initContainers:
         - name: init-metastore-schema
-          image: globalmart/hive-metastore:4.0.0-mysql
+          image: globalmart/hive-metastore:4.0.0-mysql-s3a
           imagePullPolicy: IfNotPresent
           env:
             - name: JDBC_USERNAME
@@ -74,26 +74,18 @@ spec:
             else 
               echo "Hive Metastore schema initialized successfully"
             fi
-
-          #Mount the hive-stie.xml (from the ConfigMap)
           volumeMounts:
             - name: hive-config-template
               mountPath: /config
             - name: hive-config-work
               mountPath: /work
-
-      #Secrets and configmap
       containers:
         - name: hive-metastore
-          image: globalmart/hive-metastore:4.0.0-mysql
+          image: globalmart/hive-metastore:4.0.0-mysql-s3a
           imagePullPolicy: IfNotPresent
-
-          #Expose the thrift metastore port inside the pod
           ports:
             - name: thrift
               containerPort: 9083
-
-          #Environment variables loaded from the MySQL secret (username/password)
           env:
             - name: JDBC_USERNAME
               valueFrom:
@@ -107,21 +99,17 @@ spec:
                   key: MYSQL_ROOT_PASSWORD
             - name: HIVE_CONF_DIR
               value: /work  
-
-          #Mount the hive-stie.xml 
           volumeMounts:
             - name: hive-config-work
               mountPath: /work/hive-site.xml
               subPath: hive-site.xml
-
           command:
           - /bin/sh
           - -c
           - |
             echo "Starting Hive Metastore..."
             exec hive --service metastore 
-
-          # Readiness / liveness: check TCP port 9083 (metastore Thrift)
+ 
           readinessProbe:
             tcpSocket:
               port: 9083
