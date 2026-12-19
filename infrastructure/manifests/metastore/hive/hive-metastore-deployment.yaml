@@ -44,6 +44,16 @@ spec:
                 secretKeyRef:
                   name: mysql-secret
                   key: MYSQL_ROOT_PASSWORD
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: MINIO_ROOT_USER
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: MINIO_ROOT_PASSWORD
             - name: HIVE_CONF_DIR
               value: /work      
           command:
@@ -55,6 +65,8 @@ spec:
             echo "Exporting the environment variables"
             export JDBC_USERNAME
             export JDBC_PASSWORD
+            export MINIO_ROOT_USER
+            export MINIO_ROOT_PASSWORD
 
             echo "Expanding hive-site.xml with envsubst ..."
             envsubst < /config/hive-site.xml.template > /work/hive-site.xml

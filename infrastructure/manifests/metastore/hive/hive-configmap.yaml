@@ -70,7 +70,7 @@ data:
 
       <property>
         <name>hive.metastore.warehouse.dir</name>
-        <value>s3a://globalmart-lakehouse</value>
+        <value>s3a://globalmart-lakehouse/</value>
       </property>
       <!-- Other production-relevant options could go here (timeouts, pooling, etc.) -->
     </configuration>
