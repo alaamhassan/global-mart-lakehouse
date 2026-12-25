@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lakehouse-viewer
+  namespace: storage
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: storage-readonly
+  namespace: storage
+rules:
+  - apiGroups: [""]
+    resources: ["pods","services"]
+    verbs: ["get","list"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lakehouse-viewer-binding
+  namespace: storage
+subjects:
+  - kind: ServiceAccount
+    name: lakehouse-viewer
+    namespace: storage
+roleRef:
+  kind: Role
+  name: storage-readonly
+  apiGroup: rbac.authorization.k8s.io
+

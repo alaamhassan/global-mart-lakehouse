@@ -1,0 +1,11 @@
+SA="system:serviceaccount:storage:lakehouse-viewer"
+{
+    echo "=== Allowed (expected=yes) ==="
+    echo -n "get pods in storage:     "; kubectl auth can-i get pods -n storage --as="$SA"
+    echo -n "list services in storage:"; kubectl auth can-i list services -n storage --as="$SA"
+    echo ""
+    echo "=== Allowed (expected=yes) ==="
+    echo -n "get secrets in storage:  "; kubectl auth can-i get secrets -n storage --as="$SA"
+    echo -n "delete pods in storage:  "; kubectl auth can-i delete pods -n storage --as="$SA"
+    echo -n "get pods in datasets:    "; kubectl auth can-i get pods -n datasets --as="$SA"  
+}
