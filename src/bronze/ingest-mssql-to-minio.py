@@ -52,7 +52,7 @@ def loading_tables_into_minio_and_hms(iceberg_catalog,mssql_table,table_name,loa
         pa.array([f"{table_name}"]*arrow_table.num_rows,type=pa.string())
     )
 
-    # Loading the data Into MinIO (Storage) & Hive Metastore (Catalog) Using Iceberg---------------------
+    # Loading the data Into MinIO (Storage) & Hive Metastore (Catalog) Using Iceberg
     table=iceberg_catalog.create_table_if_not_exists(
         f"bronze.{table_name}",
         arrow_table.schema,
@@ -82,7 +82,11 @@ config={
 
 iceberg_catalog =load_catalog("globalmart",**config)
 
-#---------------------4. Setting the Connection to MSSQL Database---------------------
+#---------------------4. Creating the bronze Namespace if it doesn't exist---------------------
+iceberg_catalog.create_namespace_if_not_exists("bronze")
+
+
+#---------------------5. Setting the Connection to MSSQL Database---------------------
 DATABASE_NAME='BrazilianECommerce'
 HOST='localhost'
 PORT='1433'
@@ -93,7 +97,7 @@ connection_uri=f'mssql+pymssql://{UID}:{urllib.parse.quote_plus(PWD)}@{HOST}:{PO
 
 ms_engine =create_engine(connection_uri,echo=False)
 
-#---------------------5. Main Loop: Read Each Table from MSSQL & Load into Bronze Iceberg---------------------
+#---------------------6. Main Loop: Read Each Table from MSSQL & Load into Bronze Iceberg---------------------
 with ms_engine.connect() as conn:
     
     for table_name, load_type in table_names_and_loadtype:  

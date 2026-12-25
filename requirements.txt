@@ -1,0 +1,14 @@
+# Installs PyIceberg plus three optional add-ons inside
+# 1. hive : lets PyIceberg talk to your Hive Metastore over Thrift (port 9083).
+# 2. s3fs : lets PyIceberg read/write files on S3-compatible storage (MinIO, port 9000).
+# 3. pyarrow : lets PyIceberg read/write Parquet data files.
+pyiceberg[hive,s3fs,pyarrow]
+pyarrow #Columnar in-memory data tables used to pass extracted rows cleanly into Iceberg.
+sqlalchemy #Python database toolkit for managing the connection and queries to SQL Server.
+pyodbc #Low-level driver bridge that lets SQLAlchemy talk to Microsoft SQL Server via ODBC.
+python-dotenv #Reads settings/passwords from a .env file into Python environment variables so you don't hardcode secrets in your scripts.
+pymssql
+
+pyspark==3.5.5
+
+
