@@ -9,7 +9,7 @@ data:
 
   MSSQL_APP: datasets-mssql
   MSSQL_POD: datasets-mssql-0
-  MSSQL_SERVICE: mssql-service-headless
+  MSSQL_SERVICE: mssql-headless
   MSSQL_PORT: "1433"
 
 

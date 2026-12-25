@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: mssql-service-headless
+  name: mssql-headless
   namespace: datasets
 spec:
   clusterIP: None

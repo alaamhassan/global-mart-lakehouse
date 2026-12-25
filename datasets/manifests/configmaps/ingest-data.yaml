@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingest-data-config
+  namespace: datasets
+data:
+  ingest-data.sql: |
+    -- STEP 1: Confirm that Polybase is installed (1=installed)
+    SELECT SERVERPROPERTY ('IsPolyBaseInstalled') AS IsPolyBaseInstalled;
+
+
+    -- STEP 2: Enable Polybase in your configuration.
+    -- note => Even if we had Polybase installed, we will need
+    -- to enable export to external tables.
+    EXEC sp_configure 'polybase enabled',1;
+    GO
+    RECONFIGURE
+    GO
+    EXEC sp_configure 'allow polybase export',1;
+    GO
+    RECONFIGURE
+    GO
+
+    -- STEP 3: Configure Access to External Data using Polybase and MinIO
+
+    -- 3.1. Switch into the database context for the Brazilian Database
+    USE BrazilianECommerce;
+
+    -- 3.2. Create a database master key, this is used to protect the credentials
+    -- we are about to create.
+    CREATE MASTER KEY ENCRYPTION BY PASSWORD = 'brazilianPassw@ord';
+
+    -- 3.3. Create a databaase-scoped credential using the Access Key created earlier.
+    CREATE DATABASE SCOPED CREDENTIAL s3_wwi_cred
+    WITH IDENTITY = 'S3 Access Key',
+    SECRET = 'developer:brazilianPassw@ord';
+    GO
+
+    -- 4. Create an external data source on your s3 compatible object storage, 
+    -- referencing where it is on the network with LOCATION, and the credential
+    -- we just defined.
+    CREATE EXTERNAL DATA SOURCE s3_wwi
+    WITH
+    (
+        LOCATION = 's3://127.0.0.1:9000',
+        CREDENTIAL = s3_wwi_cred
+    );
+    GO
+
+    -- 5. Create and Query Parquet File
+    -- In this step, we will export a query on WWI data from SQL Server
+    -- and save it as Parquet on MinIO. Parquet, along with ORC and AVRO, 
+    -- is a commonly used format for AI. Parquet is a great file format for 
+    -- moving data around because it is self-describing and columnar.
+
+    -- 5.1 Create a file format to use for Parquet
+    USE BrazilianECommerce;
+    GO
+    IF EXISTS (SELECT * FROM sys.external_file_formats WHERE name ='ParquetFileFormat')
+        DROP EXTERNAL FILE FORMAT ParquetFileFormat;
+    CREATE EXTERNAL FILE FORMAT ParquetFileFormat WITH (FORMAT_TYPE =PARQUET);
+    GO
+
+
+    -- 6. Create a Parquet file into the MinIO storage bucket we created earlier
+
+    USE BrazilianECommerce;
+    GO
+    DECLARE @sql NVARCHAR(MAX) =N'';
+
+    SELECT @sql = STRING_AGG(
+        'IF OBJECT_ID(''' + t.name + '_ext'',''U'') IS NOT NULL DROP EXTERNAL TABLE'
+        + t.name + '_ext;' + CHAR(13) + 'CREATE EXTERNAL TABLE ' + t.name + '_ext' 
+        + 'WITH (LOCATION = ''/externaltables/' + t.name + '/'', DATA_SOURCE = s3_minio, FILE_FORMAT =ParquetFileFormat) '
+        + 'AS SELECT * FROM ' + t.name + ';' + CHAR(13),
+        CHAR(13)
+    )
+    FROM sys.tables t;
+
+    EXEC sp_executesql @sql;
+

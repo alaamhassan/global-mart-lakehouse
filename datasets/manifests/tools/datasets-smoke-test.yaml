@@ -1,18 +1,13 @@
 
 # CornJob (same idea of the smoke job but executing it repeatedly)
-# run it on a schedule
-# Simple comparison
-# Concept	      When it runs	    Purpose
-# Smoke         Job	Once	        “Did it come up?”
-# CronJob	      Repeated	        “Is it still healthy?”
-apiVersion: batch/v1 #Use the Kubernetes API group responsible for batch workloads.
-kind: Job #Run something once, and care about success or failure.”
+apiVersion: batch/v1 
+kind: Job 
 metadata:
-  name: datasets-smoke-test # somke tests answer: did the system even starts correctly? -> it's called smoke because if a smoke comes out something is wrong (you don't test everthing)
-  namespace: datasets #Namespace ensures:Same DNS context, Same network access, Same RBAC scope (Critical: tests must live where the system lives.)
+  name: datasets-smoke-test 
+  namespace: datasets 
 spec:
   backoffLimit: 0 #Do NOT retry if the test fails. (FALIURE= something is broken)
-  template: # Pod template (Job create a Pod, watches its exit code, decide success/failure)
+  template: 
     spec:
       restartPolicy: Never #if the container exits -> stop
       ttlSecondsAfterFinished: 3600
@@ -20,17 +15,11 @@ spec:
         - name: tester
           image: busybox:1.36 # why busybox? tiny, fast, has (sh, nslookup, nc), no bloat
           command:
-            - sh # run a shell and execuate the following script
+            - sh 
             - -c
             - |
-
-              # -e: if any command fails -> exit immediatly with a non-zero code"
-              # -u: treat unbound variable as an error
-              # -o pipefail: fails if any command in the pipe failed, not just the last one.
               set -euo pipefail
               CLUSTER_DOMAIN="svc.cluster.local"
-
-
 
               MSSQL_FDQN="${MSSQL_POD}.${MSSQL_SERVICE}.${NAMESPACE}.${CLUSTER_DOMAIN}"
 
@@ -54,7 +43,6 @@ spec:
               # shell scripts stop immediately if a command fails unless told otherwise,
               # so in the case of that the previous code failed the script will exit immediatly with a failer
           env:
-            # kubernetes injects the Pod's own namespace into the container as an environment variable.
             - name: NAMESPACE
               valueFrom:
                 fieldRef:

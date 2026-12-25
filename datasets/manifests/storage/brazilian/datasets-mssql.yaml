@@ -6,7 +6,7 @@ metadata:
   labels:
     app: datasets-mssql
 spec:
-  serviceName: mssql-service-headless
+  serviceName: mssql-headless
   replicas: 1
   selector:
     matchLabels:
@@ -18,7 +18,6 @@ spec:
     spec:
       securityContext: 
         fsGroup: 10001
-
       containers:
         - name: brazilian-mssql
           image: mcr.microsoft.com/mssql/server:2022-latest  
