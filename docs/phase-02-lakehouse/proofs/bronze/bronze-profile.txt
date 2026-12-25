@@ -1,0 +1,624 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+
+==================== globalmart.bronze.olist_customers ====================
+1. Printing the Schema
+root
+ |-- customer_id: string (nullable = true)
+ |-- customer_unique_id: string (nullable = true)
+ |-- customer_zip_code_prefix: long (nullable = true)
+ |-- customer_city: string (nullable = true)
+ |-- customer_state: string (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+---------------+
+|customer_id                     |customer_unique_id              |customer_zip_code_prefix|customer_city|customer_state|_ingested_at              |_source_table  |
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+---------------+
+|00012a2ce6f8dcda20d059ce98491703|248ffe10d632bebe4f7267f1f44844c9|6273                    |osasco       |SP            |2026-12-21 02:19:44.140636|olist_customers|
+|000161a058600d5901f007fab4c27140|b0015e09bb4b6e47c52844fab5fb6638|35550                   |itapecerica  |MG            |2026-12-21 02:19:44.140636|olist_customers|
+|0001fd6190edaaf884bcaf3d49edf079|94b11d37cd61cb2994a194d11f89682b|29830                   |nova venecia |ES            |2026-12-21 02:19:44.140636|olist_customers|
+|0002414f95344307404f0ace7a26f1d5|4893ad4ea28b2c5b3ddf4e82e79db9e6|39664                   |mendonca     |MG            |2026-12-21 02:19:44.140636|olist_customers|
+|000379cdec625522490c315e70c7a9fb|0b83f73b19c2019e182fd552c048a22c|4841                    |sao paulo    |SP            |2026-12-21 02:19:44.140636|olist_customers|
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+---------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------------
+ customer_id              | 0   
+ customer_unique_id       | 0   
+ customer_zip_code_prefix | 0   
+ customer_city            | 0   
+ customer_state           | 0   
+ _ingested_at             | 0   
+ _source_table            | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++--------------+-----+
+|customer_state|count|
++--------------+-----+
+|            SC| 3637|
+|            RO|  253|
+|            PI|  495|
+|            AM|  148|
+|            RR|   46|
+|            GO| 2020|
+|            TO|  280|
+|            MT|  907|
+|            SP|41746|
+|            ES| 2033|
+|            PB|  536|
+|            RS| 5466|
+|            MS|  715|
+|            AL|  413|
+|            MG|11635|
+|            PA|  975|
+|            BA| 3380|
+|            SE|  350|
+|            PE| 1652|
+|            CE| 1336|
++--------------+-----+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0-------------------------------
+ min_customer_zip_code_prefix   | 1003  
+ max_customer_zip_code_prefix   | 99990 
+ range_customer_zip_code_prefix | 98987 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_orders ====================
+1. Printing the Schema
+root
+ |-- order_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- order_status: string (nullable = true)
+ |-- order_purchase_timestamp: timestamp_ntz (nullable = true)
+ |-- order_approved_at: timestamp_ntz (nullable = true)
+ |-- order_delivered_carrier_date: timestamp_ntz (nullable = true)
+ |-- order_delivered_customer_date: timestamp_ntz (nullable = true)
+ |-- order_estimated_delivery_date: timestamp_ntz (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+--------------------------------+------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+--------------------------+-------------+
+|order_id                        |customer_id                     |order_status|order_purchase_timestamp|order_approved_at  |order_delivered_carrier_date|order_delivered_customer_date|order_estimated_delivery_date|_ingested_at              |_source_table|
++--------------------------------+--------------------------------+------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+--------------------------+-------------+
+|00010242fe8c5a6d1ba2dd792cb16214|3ce436f183e68e07877b285a838db11a|delivered   |2017-09-13 08:59:00     |2017-09-13 09:45:00|2017-09-19 18:34:00         |2017-09-20 23:43:00          |2017-09-29 00:00:00          |2026-12-21 01:25:05.264162|olist_orders |
+|00018f77f2f0320c557190d7a144bdd3|f6dd3ec061db4e3987629fe6b26e5cce|delivered   |2017-04-26 10:53:00     |2017-04-26 11:05:00|2017-05-04 14:35:00         |2017-05-12 16:04:00          |2017-05-15 00:00:00          |2026-12-21 01:25:05.264162|olist_orders |
+|000229ec398224ef6ca0657da4fc703e|6489ae5e4333f3693df5ad4372dab6d3|delivered   |2018-01-14 14:33:00     |2018-01-14 14:48:00|2018-01-16 12:36:00         |2018-01-22 13:19:00          |2018-02-05 00:00:00          |2026-12-21 01:25:05.264162|olist_orders |
+|00024acbcdf0a6daa1e931b038114c75|d4eb9395c8c0431ee92fce09860c5a06|delivered   |2018-08-08 10:00:00     |2018-08-08 10:10:00|2018-08-10 13:28:00         |2018-08-14 13:32:00          |2018-08-20 00:00:00          |2026-12-21 01:25:05.264162|olist_orders |
+|00042b26cf59d7ce69dfabb4e55b4fd9|58dbd0b2d70206bf40e62cd34e84d795|delivered   |2017-02-04 13:57:00     |2017-02-04 14:10:00|2017-02-16 09:46:00         |2017-03-01 16:42:00          |2017-03-17 00:00:00          |2026-12-21 01:25:05.264162|olist_orders |
++--------------------------------+--------------------------------+------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+--------------------------+-------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------------------
+ order_id                      | 0    
+ customer_id                   | 0    
+ order_status                  | 0    
+ order_purchase_timestamp      | 0    
+ order_approved_at             | 160  
+ order_delivered_carrier_date  | 1783 
+ order_delivered_customer_date | 2965 
+ order_estimated_delivery_date | 0    
+ _ingested_at                  | 0    
+ _source_table                 | 0    
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|order_status|count|
++------------+-----+
+|     shipped| 1107|
+|    canceled|  625|
+|    approved|    2|
+|    invoiced|  314|
+|     created|    5|
+|   delivered|96478|
+| unavailable|  609|
+|  processing|  301|
++------------+-----+
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0--------------------------------------------------
+ min_order_purchase_timestamp        | 2016-09-04 21:15:00 
+ max_order_purchase_timestamp        | 2018-10-17 17:30:00 
+ range_order_purchase_timestamp      | 773                 
+ min_order_approved_at               | 2016-09-15 12:16:00 
+ max_order_approved_at               | 2018-09-03 17:40:00 
+ range_order_approved_at             | 718                 
+ min_order_delivered_carrier_date    | 2016-10-08 10:34:00 
+ max_order_delivered_carrier_date    | 2018-09-11 19:48:00 
+ range_order_delivered_carrier_date  | 703                 
+ min_order_delivered_customer_date   | 2016-10-11 13:46:00 
+ max_order_delivered_customer_date   | 2018-10-17 13:22:00 
+ range_order_delivered_customer_date | 736                 
+ min_order_estimated_delivery_date   | 2016-09-30 00:00:00 
+ max_order_estimated_delivery_date   | 2018-11-12 00:00:00 
+ range_order_estimated_delivery_date | 773                 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_geolocation ====================
+1. Printing the Schema
+root
+ |-- id: long (nullable = true)
+ |-- geolocation_zip_code_prefix: long (nullable = true)
+ |-- geolocation_lat: double (nullable = true)
+ |-- geolocation_lng: double (nullable = true)
+ |-- geolocation_city: string (nullable = true)
+ |-- geolocation_state: string (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++---+---------------------------+-------------------+------------------+----------------+-----------------+--------------------------+-----------------+
+|id |geolocation_zip_code_prefix|geolocation_lat    |geolocation_lng   |geolocation_city|geolocation_state|_ingested_at              |_source_table    |
++---+---------------------------+-------------------+------------------+----------------+-----------------+--------------------------+-----------------+
+|1  |1037                       |-23.54562128115268 |-46.63929204800168|sao paulo       |SP               |2026-12-21 02:19:57.545328|olist_geolocation|
+|2  |1046                       |-23.54608112703553 |-46.64482029837157|sao paulo       |SP               |2026-12-21 02:19:57.545328|olist_geolocation|
+|3  |1046                       |-23.54612896641469 |-46.64295148361138|sao paulo       |SP               |2026-12-21 02:19:57.545328|olist_geolocation|
+|4  |1041                       |-23.5443921648681  |-46.63949930627844|sao paulo       |SP               |2026-12-21 02:19:57.545328|olist_geolocation|
+|5  |1035                       |-23.541577961711493|-46.64160722329613|sao paulo       |SP               |2026-12-21 02:19:57.545328|olist_geolocation|
++---+---------------------------+-------------------+------------------+----------------+-----------------+--------------------------+-----------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+Duplicates❌:There are "981148" Duplicates!
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0--------------------------
+ id                          | 0   
+ geolocation_zip_code_prefix | 0   
+ geolocation_lat             | 0   
+ geolocation_lng             | 0   
+ geolocation_city            | 0   
+ geolocation_state           | 0   
+ _ingested_at                | 0   
+ _source_table               | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++-----------------+------+
+|geolocation_state| count|
++-----------------+------+
+|               SC| 38328|
+|               RO|  3478|
+|               PI|  4549|
+|               AM|  2432|
+|               RR|   646|
+|               GO| 20139|
+|               TO|  3576|
+|               MT| 12031|
+|               SP|404268|
+|               ES| 16748|
+|               PB|  5538|
+|               RS| 61851|
+|               MS| 10431|
+|               AL|  4183|
+|               MG|126336|
+|               PA| 10853|
+|               BA| 36045|
+|               SE|  3563|
+|               PE| 16432|
+|               CE| 11674|
++-----------------+------+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0------------------------------------------------
+ min_id                            | 1                   
+ max_id                            | 1000163             
+ range_id                          | 1000162             
+ min_geolocation_zip_code_prefix   | 1001                
+ max_geolocation_zip_code_prefix   | 99990               
+ range_geolocation_zip_code_prefix | 98989               
+ min_geolocation_lat               | -36.6053744107061   
+ max_geolocation_lat               | 45.06593318269697   
+ range_geolocation_lat             | 81.67130759340307   
+ min_geolocation_lng               | -101.46676644931476 
+ max_geolocation_lng               | 121.10539381057764  
+ range_geolocation_lng             | 222.5721602598924   
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_order_items ====================
+1. Printing the Schema
+root
+ |-- order_id: string (nullable = true)
+ |-- order_item_id: long (nullable = true)
+ |-- product_id: string (nullable = true)
+ |-- seller_id: string (nullable = true)
+ |-- shipping_limit_date: timestamp_ntz (nullable = true)
+ |-- price: decimal(6,2) (nullable = true)
+ |-- freight_value: decimal(5,2) (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+-------------+--------------------------------+--------------------------------+-------------------+------+-------------+--------------------------+-----------------+
+|order_id                        |order_item_id|product_id                      |seller_id                       |shipping_limit_date|price |freight_value|_ingested_at              |_source_table    |
++--------------------------------+-------------+--------------------------------+--------------------------------+-------------------+------+-------------+--------------------------+-----------------+
+|00010242fe8c5a6d1ba2dd792cb16214|1            |4244733e06e7ecb4970a6e2683c13e61|48436dade18ac8b2bce089ec2a041202|2017-09-19 09:45:35|58.90 |13.29        |2026-12-21 02:20:03.561913|olist_order_items|
+|00018f77f2f0320c557190d7a144bdd3|1            |e5f2d52b802189ee658865ca93d83a8f|dd7ddc04e1b6c2c614352b383efe2d36|2017-05-03 11:05:13|239.90|19.93        |2026-12-21 02:20:03.561913|olist_order_items|
+|000229ec398224ef6ca0657da4fc703e|1            |c777355d18b72b67abbeef9df44fd0fd|5b51032eddd242adc84c38acab88f23d|2018-01-18 14:48:30|199.00|17.87        |2026-12-21 02:20:03.561913|olist_order_items|
+|00024acbcdf0a6daa1e931b038114c75|1            |7634da152a4610f1595efa32f14722fc|9d7a1d34a5052409006425275ba1c2b4|2018-08-15 10:10:18|12.99 |12.79        |2026-12-21 02:20:03.561913|olist_order_items|
+|00042b26cf59d7ce69dfabb4e55b4fd9|1            |ac6c3623068f30de03045865e4e10089|df560393f3a51e74553ab94004ba5c87|2017-02-13 13:57:51|199.90|18.14        |2026-12-21 02:20:03.561913|olist_order_items|
++--------------------------------+-------------+--------------------------------+--------------------------------+-------------------+------+-------------+--------------------------+-----------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0------------------
+ order_id            | 0   
+ order_item_id       | 0   
+ product_id          | 0   
+ seller_id           | 0   
+ shipping_limit_date | 0   
+ price               | 0   
+ freight_value       | 0   
+ _ingested_at        | 0   
+ _source_table       | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0----------------------------------------
+ min_order_item_id         | 1                   
+ max_order_item_id         | 21                  
+ range_order_item_id       | 20                  
+ min_shipping_limit_date   | 2016-09-19 00:15:34 
+ max_shipping_limit_date   | 2020-04-09 22:35:08 
+ range_shipping_limit_date | 1298                
+ min_price                 | 0.85                
+ max_price                 | 6735.00             
+ range_price               | 6734.15             
+ min_freight_value         | 0.00                
+ max_freight_value         | 409.68              
+ range_freight_value       | 409.68              
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_order_payments ====================
+1. Printing the Schema
+root
+ |-- order_id: string (nullable = true)
+ |-- payment_sequential: long (nullable = true)
+ |-- payment_type: string (nullable = true)
+ |-- payment_installments: long (nullable = true)
+ |-- payment_value: decimal(7,2) (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+------------------+------------+--------------------+-------------+-------------------------+--------------------+
+|order_id                        |payment_sequential|payment_type|payment_installments|payment_value|_ingested_at             |_source_table       |
++--------------------------------+------------------+------------+--------------------+-------------+-------------------------+--------------------+
+|00010242fe8c5a6d1ba2dd792cb16214|1                 |credit_card |2                   |72.19        |2026-12-21 02:20:06.20413|olist_order_payments|
+|00018f77f2f0320c557190d7a144bdd3|1                 |credit_card |3                   |259.83       |2026-12-21 02:20:06.20413|olist_order_payments|
+|000229ec398224ef6ca0657da4fc703e|1                 |credit_card |5                   |216.87       |2026-12-21 02:20:06.20413|olist_order_payments|
+|00024acbcdf0a6daa1e931b038114c75|1                 |credit_card |2                   |25.78        |2026-12-21 02:20:06.20413|olist_order_payments|
+|00042b26cf59d7ce69dfabb4e55b4fd9|1                 |credit_card |3                   |218.04       |2026-12-21 02:20:06.20413|olist_order_payments|
++--------------------------------+------------------+------------+--------------------+-------------+-------------------------+--------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-------------------
+ order_id             | 0   
+ payment_sequential   | 0   
+ payment_type         | 0   
+ payment_installments | 0   
+ payment_value        | 0   
+ _ingested_at         | 0   
+ _source_table        | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|payment_type|count|
++------------+-----+
+|      boleto|19784|
+| not_defined|    3|
+| credit_card|76795|
+|     voucher| 5775|
+|  debit_card| 1529|
++------------+-----+
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0------------------------------
+ min_payment_sequential     | 1        
+ max_payment_sequential     | 29       
+ range_payment_sequential   | 28       
+ min_payment_installments   | 0        
+ max_payment_installments   | 24       
+ range_payment_installments | 24       
+ min_payment_value          | 0.00     
+ max_payment_value          | 13664.08 
+ range_payment_value        | 13664.08 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_order_reviews ====================
+1. Printing the Schema
+root
+ |-- sequential_id: long (nullable = true)
+ |-- review_id: string (nullable = true)
+ |-- order_id: string (nullable = true)
+ |-- review_score: long (nullable = true)
+ |-- review_comment_title: string (nullable = true)
+ |-- review_comment_message: string (nullable = true)
+ |-- review_creation_date: timestamp_ntz (nullable = true)
+ |-- review_answer_timestamp: timestamp_ntz (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++-------------+--------------------------------+--------------------------------+------------+--------------------+----------------------------------------------------------------------------------------------------+--------------------+-----------------------+--------------------------+-------------------+
+|sequential_id|review_id                       |order_id                        |review_score|review_comment_title|review_comment_message                                                                              |review_creation_date|review_answer_timestamp|_ingested_at              |_source_table      |
++-------------+--------------------------------+--------------------------------+------------+--------------------+----------------------------------------------------------------------------------------------------+--------------------+-----------------------+--------------------------+-------------------+
+|1            |7bc2406110b926393aa56f80a40eba40|73fc7af87114b39712e6da79b0a377eb|4           |NULL                |NULL                                                                                                |2018-01-18 00:00:00 |2018-01-18 21:46:59    |2026-12-21 02:20:08.328667|olist_order_reviews|
+|2            |80e641a11e56f04c1ad469d5645fdfde|a548910a1c6147796b98fdf73dbeba33|5           |NULL                |NULL                                                                                                |2018-03-10 00:00:00 |2018-03-11 03:05:13    |2026-12-21 02:20:08.328667|olist_order_reviews|
+|3            |228ce5500dc1d8e020d8d1322874b6f0|f9e4b658b201a9f2ecdecbb34bed034b|5           |NULL                |NULL                                                                                                |2018-02-17 00:00:00 |2018-02-18 14:36:24    |2026-12-21 02:20:08.328667|olist_order_reviews|
+|4            |e64fb393e7b32834bb789ff8bb30750e|658677c97b385a9be170737859d3511b|5           |NULL                |Recebi bem antes do prazo estipulado.                                                               |2017-04-21 00:00:00 |2017-04-21 22:02:06    |2026-12-21 02:20:08.328667|olist_order_reviews|
+|5            |f7c4243c7fe1938f181bec41a392bdeb|8e6bfb81e283fa7e4f11123a3fb894f1|5           |NULL                |Parabéns lojas lannister adorei comprar pela Internet seguro e prático Parabéns a todos feliz Páscoa|2018-03-01 00:00:00 |2018-03-02 10:26:53    |2026-12-21 02:20:08.328667|olist_order_reviews|
++-------------+--------------------------------+--------------------------------+------------+--------------------+----------------------------------------------------------------------------------------------------+--------------------+-----------------------+--------------------------+-------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+Duplicates❌:There are "814" Duplicates!
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0------------------------
+ sequential_id           | 0     
+ review_id               | 0     
+ order_id                | 0     
+ review_score            | 0     
+ review_comment_title    | 87656 
+ review_comment_message  | 58247 
+ review_creation_date    | 0     
+ review_answer_timestamp | 0     
+ _ingested_at            | 0     
+ _source_table           | 0     
+
+-----------------------------------------------------------------------
+5. Category Check
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0--------------------------------------------
+ min_sequential_id             | 1                   
+ max_sequential_id             | 99224               
+ range_sequential_id           | 99223               
+ min_review_score              | 1                   
+ max_review_score              | 5                   
+ range_review_score            | 4                   
+ min_review_creation_date      | 2016-10-02 00:00:00 
+ max_review_creation_date      | 2018-08-31 00:00:00 
+ range_review_creation_date    | 698                 
+ min_review_answer_timestamp   | 2016-10-07 18:32:28 
+ max_review_answer_timestamp   | 2018-10-29 12:27:35 
+ range_review_answer_timestamp | 752                 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_products ====================
+1. Printing the Schema
+root
+ |-- product_id: string (nullable = true)
+ |-- product_category_name: string (nullable = true)
+ |-- product_name_length: long (nullable = true)
+ |-- product_description_length: long (nullable = true)
+ |-- product_photos_qty: long (nullable = true)
+ |-- product_weight_g: decimal(7,2) (nullable = true)
+ |-- product_length_cm: decimal(5,2) (nullable = true)
+ |-- product_height_cm: decimal(5,2) (nullable = true)
+ |-- product_width_cm: decimal(5,2) (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+---------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+--------------------------+--------------+
+|product_id                      |product_category_name|product_name_length|product_description_length|product_photos_qty|product_weight_g|product_length_cm|product_height_cm|product_width_cm|_ingested_at              |_source_table |
++--------------------------------+---------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+--------------------------+--------------+
+|00066f42aeeb9f3007548bb9d3f33c38|perfumaria           |53                 |596                       |6                 |300.00          |20.00            |16.00            |16.00           |2026-12-21 02:20:10.109816|olist_products|
+|00088930e925c41fd95ebfe695fd2655|automotivo           |56                 |752                       |4                 |1225.00         |55.00            |10.00            |26.00           |2026-12-21 02:20:10.109816|olist_products|
+|0009406fd7479715e4bef61dd91f2462|cama_mesa_banho      |50                 |266                       |2                 |300.00          |45.00            |15.00            |35.00           |2026-12-21 02:20:10.109816|olist_products|
+|000b8f95fcb9e0096488278317764d19|utilidades_domesticas|25                 |364                       |3                 |550.00          |19.00            |24.00            |12.00           |2026-12-21 02:20:10.109816|olist_products|
+|000d9be29b5207b54e86aa1b1ac54872|relogios_presentes   |48                 |613                       |4                 |250.00          |22.00            |11.00            |15.00           |2026-12-21 02:20:10.109816|olist_products|
++--------------------------------+---------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+--------------------------+--------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-------------------------
+ product_id                 | 0   
+ product_category_name      | 610 
+ product_name_length        | 610 
+ product_description_length | 610 
+ product_photos_qty         | 610 
+ product_weight_g           | 2   
+ product_length_cm          | 2   
+ product_height_cm          | 2   
+ product_width_cm           | 2   
+ _ingested_at               | 0   
+ _source_table              | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0------------------------------------
+ min_product_name_length          | 5        
+ max_product_name_length          | 76       
+ range_product_name_length        | 71       
+ min_product_description_length   | 4        
+ max_product_description_length   | 3992     
+ range_product_description_length | 3988     
+ min_product_photos_qty           | 1        
+ max_product_photos_qty           | 20       
+ range_product_photos_qty         | 19       
+ min_product_weight_g             | 0.00     
+ max_product_weight_g             | 40425.00 
+ range_product_weight_g           | 40425.00 
+ min_product_length_cm            | 7.00     
+ max_product_length_cm            | 105.00   
+ range_product_length_cm          | 98.00    
+ min_product_height_cm            | 2.00     
+ max_product_height_cm            | 105.00   
+ range_product_height_cm          | 103.00   
+ min_product_width_cm             | 6.00     
+ max_product_width_cm             | 118.00   
+ range_product_width_cm           | 112.00   
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.olist_sellers ====================
+1. Printing the Schema
+root
+ |-- seller_id: string (nullable = true)
+ |-- seller_zip_code_prefix: long (nullable = true)
+ |-- seller_city: string (nullable = true)
+ |-- seller_state: string (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+----------------------+-----------+------------+--------------------------+-------------+
+|seller_id                       |seller_zip_code_prefix|seller_city|seller_state|_ingested_at              |_source_table|
++--------------------------------+----------------------+-----------+------------+--------------------------+-------------+
+|0015a82c2db000af6aaaf3ae2ecb0532|9080                  |santo andre|SP          |2026-12-21 02:20:10.719325|olist_sellers|
+|001cca7ae9ae17fb1caed9dfb1094831|29156                 |cariacica  |ES          |2026-12-21 02:20:10.719325|olist_sellers|
+|001e6ad469a905060d959994f1b41e4f|24754                 |sao goncalo|RJ          |2026-12-21 02:20:10.719325|olist_sellers|
+|002100f778ceb8431b7a1020ff7ab48f|14405                 |franca     |SP          |2026-12-21 02:20:10.719325|olist_sellers|
+|003554e2dce176b5555353e4f3555ac8|74565                 |goiania    |GO          |2026-12-21 02:20:10.719325|olist_sellers|
++--------------------------------+----------------------+-----------+------------+--------------------------+-------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0---------------------
+ seller_id              | 0   
+ seller_zip_code_prefix | 0   
+ seller_city            | 0   
+ seller_state           | 0   
+ _ingested_at           | 0   
+ _source_table          | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|seller_state|count|
++------------+-----+
+|          SC|  190|
+|          RO|    2|
+|          PI|    1|
+|          AM|    1|
+|          GO|   40|
+|          MT|    4|
+|          SP| 1849|
+|          ES|   23|
+|          PB|    6|
+|          RS|  129|
+|          MS|    5|
+|          MG|  244|
+|          PA|    1|
+|          BA|   19|
+|          SE|    2|
+|          PE|    9|
+|          CE|   13|
+|          RN|    5|
+|          RJ|  171|
+|          MA|    1|
++------------+-----+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0-----------------------------
+ min_seller_zip_code_prefix   | 1001  
+ max_seller_zip_code_prefix   | 99730 
+ range_seller_zip_code_prefix | 98729 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.bronze.product_category_name_translation ====================
+1. Printing the Schema
+root
+ |-- product_category_name: string (nullable = true)
+ |-- product_category_name_english: string (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source_table: string (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++-------------------------+-----------------------------+--------------------------+---------------------------------+
+|product_category_name    |product_category_name_english|_ingested_at              |_source_table                    |
++-------------------------+-----------------------------+--------------------------+---------------------------------+
+|agro_industria_e_comercio|agro_industry_and_commerce   |2026-12-21 02:20:11.368618|product_category_name_translation|
+|alimentos                |food                         |2026-12-21 02:20:11.368618|product_category_name_translation|
+|alimentos_bebidas        |food_drink                   |2026-12-21 02:20:11.368618|product_category_name_translation|
+|artes                    |art                          |2026-12-21 02:20:11.368618|product_category_name_translation|
+|artes_e_artesanato       |arts_and_craftmanship        |2026-12-21 02:20:11.368618|product_category_name_translation|
++-------------------------+-----------------------------+--------------------------+---------------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0----------------------------
+ product_category_name         | 0   
+ product_category_name_english | 0   
+ _ingested_at                  | 0   
+ _source_table                 | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+No Numerical or DateType column.
+-----------------------------------------------------------------------

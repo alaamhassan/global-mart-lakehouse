@@ -1,0 +1,757 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+
+==================== DQ tests Section ====================
+PASS: order_items table size is the same.
+PASS: order_payments table size is the same.
+PASS: olist_order_reviews table size is the same.
+PASS: order_items.price is the same gold and silver.
+PASS: order_items.freight_value is the same gold and silver.
+PASS: olist_geolocation granularity is done
+PASS: fact_order_payments granularity is done
+PASS: fact_order_reviews granularity is done
+PASS: dim_date granularity is done
+
+==================== SQL Quires Section ====================
+Top categories products
++-----------------------+-----------+--------------+
+|Top_products_categories|total_value|total_quantity|
++-----------------------+-----------+--------------+
+|          health_beauty| 1441248.07|          9670|
+|          watches_gifts| 1305541.61|          5991|
+|         bed_bath_table| 1241681.72|         11115|
+|         sports_leisure| 1156656.48|          8641|
+|   computers_accesso...| 1059272.40|          7827|
+|        furniture_decor|  902511.79|          8334|
+|             housewares|  778397.77|          6964|
+|             cool_stuff|  719329.95|          3796|
+|                   auto|  685384.32|          4235|
+|           garden_tools|  584219.21|          4347|
++-----------------------+-----------+--------------+
+
+Revenue share and average installements by payment type
++------------+-------------+-----------------+
+|payment_type|Revenue_share|Avg_installements|
++------------+-------------+-----------------+
+| credit_card|  12542084.19|3.507155413763917|
+|      boleto|   2869361.27|              1.0|
+|     voucher|    379436.87|              1.0|
+|  debit_card|    217989.79|              1.0|
+| not_defined|         0.00|              1.0|
++------------+-------------+-----------------+
+
+average review score by city,state
++-----+---------------+------------------+
+|state|           city|  AVG_review_score|
++-----+---------------+------------------+
+|   SP|    votuporanga| 4.603174603174603|
+|   SP|          assis|4.5476190476190474|
+|   SP|          matao|               4.5|
+|   SP|      mairipora|  4.45945945945946|
+|   SP|         lorena| 4.451219512195122|
+|   MG|        uberaba|  4.44559585492228|
+|   SP|      sao roque| 4.435897435897436|
+|   SP|      rio claro| 4.428571428571429|
+|   SP|   pirassununga| 4.426470588235294|
+|   SP|pindamonhangaba| 4.405940594059406|
+|   SP|        cubatao| 4.394736842105263|
+|   PR|   ponta grossa| 4.391608391608392|
+|   SC|        brusque| 4.389830508474576|
+|   MG|         muriae| 4.387096774193548|
+|   MG|       varginha| 4.386363636363637|
+|   MG|      ituiutaba| 4.385964912280702|
+|   SP|  fernandopolis| 4.377358490566038|
+|   SP|     araraquara|  4.37012987012987|
+|   MG|       araguari| 4.363636363636363|
+|   SP|         araras| 4.361702127659575|
++-----+---------------+------------------+
+only showing top 20 rows
+
+average review score by month
++--------------------+------------------+
+|review_creation_date|  AVG_review_score|
++--------------------+------------------+
+|                   7| 4.248002626682719|
+|                   8| 4.214825796886583|
+|                   9| 4.182424386758752|
+|                  10|4.1772756897675425|
+|                   6| 4.173609059576563|
+|                   5|   4.1623388252149|
+|                  11| 4.095764272559853|
+|                   1| 4.073854783421627|
+|                   2| 4.064413095554964|
+|                   4| 3.945621922500535|
+|                  12|3.9227606826959014|
+|                   3|3.8011474134577985|
++--------------------+------------------+
+
+
+==================== Profiling Section====================
+
+==================== globalmart.gold.dim_customers ====================
+1. Printing the Schema
+root
+ |-- customer_id: string (nullable = true)
+ |-- customer_unique_id: string (nullable = true)
+ |-- customer_zip_code_prefix: string (nullable = true)
+ |-- customer_city: string (nullable = true)
+ |-- customer_state: string (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+
+|customer_id                     |customer_unique_id              |customer_zip_code_prefix|customer_city|customer_state|_gold_processed_at        |
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+
+|00012a2ce6f8dcda20d059ce98491703|248ffe10d632bebe4f7267f1f44844c9|06273                   |osasco       |SP            |2026-12-24 22:55:07.811682|
+|000161a058600d5901f007fab4c27140|b0015e09bb4b6e47c52844fab5fb6638|35550                   |itapecerica  |MG            |2026-12-24 22:55:07.811682|
+|0001fd6190edaaf884bcaf3d49edf079|94b11d37cd61cb2994a194d11f89682b|29830                   |nova venecia |ES            |2026-12-24 22:55:07.811682|
+|0002414f95344307404f0ace7a26f1d5|4893ad4ea28b2c5b3ddf4e82e79db9e6|39664                   |mendonca     |MG            |2026-12-24 22:55:07.811682|
+|000379cdec625522490c315e70c7a9fb|0b83f73b19c2019e182fd552c048a22c|04841                   |sao paulo    |SP            |2026-12-24 22:55:07.811682|
++--------------------------------+--------------------------------+------------------------+-------------+--------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------------
+ customer_id              | 0   
+ customer_unique_id       | 0   
+ customer_zip_code_prefix | 0   
+ customer_city            | 0   
+ customer_state           | 0   
+ _gold_processed_at       | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++--------------+-----+
+|customer_state|count|
++--------------+-----+
+|            SC| 3637|
+|            RO|  253|
+|            PI|  495|
+|            AM|  148|
+|            RR|   46|
+|            GO| 2020|
+|            TO|  280|
+|            MT|  907|
+|            SP|41746|
+|            ES| 2033|
+|            PB|  536|
+|            RS| 5466|
+|            MS|  715|
+|            AL|  413|
+|            MG|11635|
+|            PA|  975|
+|            BA| 3380|
+|            SE|  350|
+|            PE| 1652|
+|            CE| 1336|
++--------------+-----+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+No Numerical or DateType column.
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.dim_geolocation ====================
+1. Printing the Schema
+root
+ |-- geolocation_zip_code_prefix: string (nullable = true)
+ |-- geolocation_city: string (nullable = true)
+ |-- geolocation_state: string (nullable = true)
+ |-- avg_geolocation_lat: double (nullable = true)
+ |-- avg_geolocation_lng: double (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++---------------------------+----------------+-----------------+-------------------+-------------------+--------------------------+
+|geolocation_zip_code_prefix|geolocation_city|geolocation_state|avg_geolocation_lat|avg_geolocation_lng|_gold_processed_at        |
++---------------------------+----------------+-----------------+-------------------+-------------------+--------------------------+
+|01005                      |sao paulo       |SP               |-23.54948700878488 |-46.636650259509196|2026-12-24 22:55:09.627997|
+|01012                      |são paulo       |SP               |-23.54780758661154 |-46.63484393782474 |2026-12-24 22:55:09.627997|
+|01014                      |sao paulo       |SP               |-23.546137052876432|-46.63359667185671 |2026-12-24 22:55:09.627997|
+|01021                      |sao paulo       |SP               |-23.542760509069844|-46.632068974808995|2026-12-24 22:55:09.627997|
+|01022                      |sao paulo       |SP               |-23.544780826808893|-46.632062988389954|2026-12-24 22:55:09.627997|
++---------------------------+----------------+-----------------+-------------------+-------------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0--------------------------
+ geolocation_zip_code_prefix | 0   
+ geolocation_city            | 0   
+ geolocation_state           | 0   
+ avg_geolocation_lat         | 0   
+ avg_geolocation_lng         | 0   
+ _gold_processed_at          | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++-----------------+-----+
+|geolocation_state|count|
++-----------------+-----+
+|               SC|  619|
+|               RO|  107|
+|               PI|  307|
+|               AM|  144|
+|               RR|   28|
+|               GO|  773|
+|               TO|  184|
+|               MT|  254|
+|               SP| 6349|
+|               ES|  315|
+|               PB|  324|
+|               RS| 1131|
+|               MS|  242|
+|               AL|  178|
+|               MG| 1868|
+|               PA|  309|
+|               BA|  992|
+|               SE|  135|
+|               PE|  596|
+|               CE|  548|
++-----------------+-----+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0---------------------------------------
+ min_avg_geolocation_lat   | -33.68982401428987 
+ max_avg_geolocation_lat   | 42.18400274298598  
+ range_avg_geolocation_lat | 75.87382675727585  
+ min_avg_geolocation_lng   | -72.91606928086937 
+ max_avg_geolocation_lng   | 121.10539381057764 
+ range_avg_geolocation_lng | 194.021463091447   
+
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.fact_order_items ====================
+1. Printing the Schema
+root
+ |-- order_id: string (nullable = true)
+ |-- order_item_id: integer (nullable = true)
+ |-- product_id: string (nullable = true)
+ |-- seller_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- order_status: string (nullable = true)
+ |-- order_quantity: integer (nullable = true)
+ |-- order_purchase_timestamp: timestamp_ntz (nullable = true)
+ |-- order_approved_at: timestamp_ntz (nullable = true)
+ |-- order_delivered_carrier_date: timestamp_ntz (nullable = true)
+ |-- order_delivered_customer_date: timestamp_ntz (nullable = true)
+ |-- order_estimated_delivery_date: date (nullable = true)
+ |-- shipping_limit_date: timestamp_ntz (nullable = true)
+ |-- customer_zip_code_prefix: string (nullable = true)
+ |-- seller_zip_code_prefix: string (nullable = true)
+ |-- price: decimal(10,2) (nullable = true)
+ |-- freight_value: decimal(10,2) (nullable = true)
+ |-- total_item_value: decimal(11,2) (nullable = true)
+ |-- order_date_key: integer (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+-------------+--------------------------------+--------------------------------+--------------------------------+------------+--------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+-------------------+------------------------+----------------------+------+-------------+----------------+--------------+--------------------------+
+|order_id                        |order_item_id|product_id                      |seller_id                       |customer_id                     |order_status|order_quantity|order_purchase_timestamp|order_approved_at  |order_delivered_carrier_date|order_delivered_customer_date|order_estimated_delivery_date|shipping_limit_date|customer_zip_code_prefix|seller_zip_code_prefix|price |freight_value|total_item_value|order_date_key|_gold_processed_at        |
++--------------------------------+-------------+--------------------------------+--------------------------------+--------------------------------+------------+--------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+-------------------+------------------------+----------------------+------+-------------+----------------+--------------+--------------------------+
+|00010242fe8c5a6d1ba2dd792cb16214|1            |4244733e06e7ecb4970a6e2683c13e61|48436dade18ac8b2bce089ec2a041202|3ce436f183e68e07877b285a838db11a|delivered   |1             |2017-09-13 08:59:00     |2017-09-13 09:45:00|2017-09-19 18:34:00         |2017-09-20 23:43:00          |2017-09-29                   |2017-09-19 09:45:35|28013                   |27277                 |58.90 |13.29        |72.19           |20170913      |2026-12-24 22:55:11.268329|
+|00018f77f2f0320c557190d7a144bdd3|1            |e5f2d52b802189ee658865ca93d83a8f|dd7ddc04e1b6c2c614352b383efe2d36|f6dd3ec061db4e3987629fe6b26e5cce|delivered   |1             |2017-04-26 10:53:00     |2017-04-26 11:05:00|2017-05-04 14:35:00         |2017-05-12 16:04:00          |2017-05-15                   |2017-05-03 11:05:13|15775                   |03471                 |239.90|19.93        |259.83          |20170426      |2026-12-24 22:55:11.268329|
+|000229ec398224ef6ca0657da4fc703e|1            |c777355d18b72b67abbeef9df44fd0fd|5b51032eddd242adc84c38acab88f23d|6489ae5e4333f3693df5ad4372dab6d3|delivered   |1             |2018-01-14 14:33:00     |2018-01-14 14:48:00|2018-01-16 12:36:00         |2018-01-22 13:19:00          |2018-02-05                   |2018-01-18 14:48:30|35661                   |37564                 |199.00|17.87        |216.87          |20180114      |2026-12-24 22:55:11.268329|
+|00024acbcdf0a6daa1e931b038114c75|1            |7634da152a4610f1595efa32f14722fc|9d7a1d34a5052409006425275ba1c2b4|d4eb9395c8c0431ee92fce09860c5a06|delivered   |1             |2018-08-08 10:00:00     |2018-08-08 10:10:00|2018-08-10 13:28:00         |2018-08-14 13:32:00          |2018-08-20                   |2018-08-15 10:10:18|12952                   |14403                 |12.99 |12.79        |25.78           |20180808      |2026-12-24 22:55:11.268329|
+|00042b26cf59d7ce69dfabb4e55b4fd9|1            |ac6c3623068f30de03045865e4e10089|df560393f3a51e74553ab94004ba5c87|58dbd0b2d70206bf40e62cd34e84d795|delivered   |1             |2017-02-04 13:57:00     |2017-02-04 14:10:00|2017-02-16 09:46:00         |2017-03-01 16:42:00          |2017-03-17                   |2017-02-13 13:57:51|13226                   |87900                 |199.90|18.14        |218.04          |20170204      |2026-12-24 22:55:11.268329|
++--------------------------------+-------------+--------------------------------+--------------------------------+--------------------------------+------------+--------------+------------------------+-------------------+----------------------------+-----------------------------+-----------------------------+-------------------+------------------------+----------------------+------+-------------+----------------+--------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------------------
+ order_id                      | 0    
+ order_item_id                 | 0    
+ product_id                    | 0    
+ seller_id                     | 0    
+ customer_id                   | 0    
+ order_status                  | 0    
+ order_quantity                | 0    
+ order_purchase_timestamp      | 0    
+ order_approved_at             | 15   
+ order_delivered_carrier_date  | 1194 
+ order_delivered_customer_date | 2454 
+ order_estimated_delivery_date | 0    
+ shipping_limit_date           | 0    
+ customer_zip_code_prefix      | 0    
+ seller_zip_code_prefix        | 0    
+ price                         | 0    
+ freight_value                 | 0    
+ total_item_value              | 0    
+ order_date_key                | 0    
+ _gold_processed_at            | 0    
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+------+
+|order_status| count|
++------------+------+
+|     shipped|  1185|
+|    canceled|   542|
+|    approved|     3|
+|    invoiced|   359|
+|   delivered|110197|
+| unavailable|     7|
+|  processing|   357|
++------------+------+
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0--------------------------------------------------
+ min_order_item_id                   | 1                   
+ max_order_item_id                   | 21                  
+ range_order_item_id                 | 20                  
+ min_order_quantity                  | 1                   
+ max_order_quantity                  | 1                   
+ range_order_quantity                | 0                   
+ min_order_purchase_timestamp        | 2016-09-04 21:15:00 
+ max_order_purchase_timestamp        | 2018-09-03 09:06:00 
+ range_order_purchase_timestamp      | 729                 
+ min_order_approved_at               | 2016-09-15 12:16:00 
+ max_order_approved_at               | 2018-09-03 17:40:00 
+ range_order_approved_at             | 718                 
+ min_order_delivered_carrier_date    | 2016-10-08 10:34:00 
+ max_order_delivered_carrier_date    | 2018-09-11 19:48:00 
+ range_order_delivered_carrier_date  | 703                 
+ min_order_delivered_customer_date   | 2016-10-11 13:46:00 
+ max_order_delivered_customer_date   | 2018-10-17 13:22:00 
+ range_order_delivered_customer_date | 736                 
+ min_order_estimated_delivery_date   | 2016-10-04          
+ max_order_estimated_delivery_date   | 2018-10-25          
+ range_order_estimated_delivery_date | 751                 
+ min_shipping_limit_date             | 2016-09-19 00:15:34 
+ max_shipping_limit_date             | 2020-04-09 22:35:08 
+ range_shipping_limit_date           | 1298                
+ min_price                           | 0.85                
+ max_price                           | 6735.00             
+ range_price                         | 6734.15             
+ min_freight_value                   | 0.00                
+ max_freight_value                   | 409.68              
+ range_freight_value                 | 409.68              
+ min_total_item_value                | 6.08                
+ max_total_item_value                | 6929.31             
+ range_total_item_value              | 6923.23             
+ min_order_date_key                  | 20160904            
+ max_order_date_key                  | 20180903            
+ range_order_date_key                | 19999               
+
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.fact_order_payments ====================
+1. Printing the Schema
+root
+ |-- order_id: string (nullable = true)
+ |-- payment_sequential: integer (nullable = true)
+ |-- payment_type: string (nullable = true)
+ |-- payment_installments: integer (nullable = true)
+ |-- payment_value: decimal(10,2) (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- order_status: string (nullable = true)
+ |-- order_date_key: integer (nullable = true)
+ |-- order_purchase_timestamp: timestamp_ntz (nullable = true)
+ |-- customer_zip_code_prefix: string (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+------------------+------------+--------------------+-------------+--------------------------------+------------+--------------+------------------------+------------------------+--------------------------+
+|order_id                        |payment_sequential|payment_type|payment_installments|payment_value|customer_id                     |order_status|order_date_key|order_purchase_timestamp|customer_zip_code_prefix|_gold_processed_at        |
++--------------------------------+------------------+------------+--------------------+-------------+--------------------------------+------------+--------------+------------------------+------------------------+--------------------------+
+|00010242fe8c5a6d1ba2dd792cb16214|1                 |credit_card |2                   |72.19        |3ce436f183e68e07877b285a838db11a|delivered   |20170913      |2017-09-13 08:59:00     |28013                   |2026-12-24 22:55:16.994171|
+|00018f77f2f0320c557190d7a144bdd3|1                 |credit_card |3                   |259.83       |f6dd3ec061db4e3987629fe6b26e5cce|delivered   |20170426      |2017-04-26 10:53:00     |15775                   |2026-12-24 22:55:16.994171|
+|000229ec398224ef6ca0657da4fc703e|1                 |credit_card |5                   |216.87       |6489ae5e4333f3693df5ad4372dab6d3|delivered   |20180114      |2018-01-14 14:33:00     |35661                   |2026-12-24 22:55:16.994171|
+|00024acbcdf0a6daa1e931b038114c75|1                 |credit_card |2                   |25.78        |d4eb9395c8c0431ee92fce09860c5a06|delivered   |20180808      |2018-08-08 10:00:00     |12952                   |2026-12-24 22:55:16.994171|
+|00042b26cf59d7ce69dfabb4e55b4fd9|1                 |credit_card |3                   |218.04       |58dbd0b2d70206bf40e62cd34e84d795|delivered   |20170204      |2017-02-04 13:57:00     |13226                   |2026-12-24 22:55:16.994171|
++--------------------------------+------------------+------------+--------------------+-------------+--------------------------------+------------+--------------+------------------------+------------------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------------
+ order_id                 | 0   
+ payment_sequential       | 0   
+ payment_type             | 0   
+ payment_installments     | 0   
+ payment_value            | 0   
+ customer_id              | 0   
+ order_status             | 0   
+ order_date_key           | 0   
+ order_purchase_timestamp | 0   
+ customer_zip_code_prefix | 0   
+ _gold_processed_at       | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|payment_type|count|
++------------+-----+
+|      boleto|19784|
+| not_defined|    3|
+| credit_card|76795|
+|     voucher| 5775|
+|  debit_card| 1529|
++------------+-----+
+
++------------+------+
+|order_status| count|
++------------+------+
+|     shipped|  1166|
+|    canceled|   664|
+|    approved|     2|
+|    invoiced|   325|
+|     created|     5|
+|   delivered|100756|
+| unavailable|   649|
+|  processing|   319|
++------------+------+
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0---------------------------------------------
+ min_payment_sequential         | 1                   
+ max_payment_sequential         | 29                  
+ range_payment_sequential       | 28                  
+ min_payment_installments       | 0                   
+ max_payment_installments       | 24                  
+ range_payment_installments     | 24                  
+ min_payment_value              | 0.00                
+ max_payment_value              | 13664.08            
+ range_payment_value            | 13664.08            
+ min_order_date_key             | 20160904            
+ max_order_date_key             | 20181017            
+ range_order_date_key           | 20113               
+ min_order_purchase_timestamp   | 2016-09-04 21:15:00 
+ max_order_purchase_timestamp   | 2018-10-17 17:30:00 
+ range_order_purchase_timestamp | 773                 
+
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.fact_order_reviews ====================
+1. Printing the Schema
+root
+ |-- review_id: string (nullable = true)
+ |-- order_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- review_score: integer (nullable = true)
+ |-- review_comment_title: string (nullable = true)
+ |-- review_comment_message: string (nullable = true)
+ |-- review_creation_date: timestamp_ntz (nullable = true)
+ |-- review_answer_timestamp: timestamp_ntz (nullable = true)
+ |-- order_status: string (nullable = true)
+ |-- order_purchase_timestamp: timestamp_ntz (nullable = true)
+ |-- order_delivered_customer_date: timestamp_ntz (nullable = true)
+ |-- order_purchase_date_key: integer (nullable = true)
+ |-- review_creation_date_key: integer (nullable = true)
+ |-- order_delivered_date_key: integer (nullable = true)
+ |-- customer_zip_code_prefix: string (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+--------------------------------+--------------------------------+------------+--------------------+-----------------------------------------------------+--------------------+-----------------------+------------+------------------------+-----------------------------+-----------------------+------------------------+------------------------+------------------------+--------------------------+
+|review_id                       |order_id                        |customer_id                     |review_score|review_comment_title|review_comment_message                               |review_creation_date|review_answer_timestamp|order_status|order_purchase_timestamp|order_delivered_customer_date|order_purchase_date_key|review_creation_date_key|order_delivered_date_key|customer_zip_code_prefix|_gold_processed_at        |
++--------------------------------+--------------------------------+--------------------------------+------------+--------------------+-----------------------------------------------------+--------------------+-----------------------+------------+------------------------+-----------------------------+-----------------------+------------------------+------------------------+------------------------+--------------------------+
+|0001cc6860aeaf5b9017fe4131a52e62|d4665434b01caa9dc3e3e78b3eb3593e|430629c51214778912efab67e023a8f1|5           |NULL                |NULL                                                 |2018-06-22 00:00:00 |2018-06-26 13:51:29    |delivered   |2018-06-18 05:22:00     |2018-06-21 22:48:00          |20180618               |20180622                |20180621                |28994                   |2026-12-24 22:55:19.786108|
+|00046a69550325aea5fb89f65c7387f2|9fbda7367628952bc36c3512c46d887b|c4e670e1b3eddf57cd698f323332ba6c|5           |SUPER RECOMENDO     |GOSTEI DA CAPINHA DE CELULAR, VEIO COMO EU ESPERAVA. |2018-07-01 00:00:00 |2018-07-02 12:32:24    |delivered   |2018-06-22 13:33:00     |2018-06-30 15:28:00          |20180622               |20180701                |20180630                |22740                   |2026-12-24 22:55:19.786108|
+|0005949d4c047d64863a6874338139ba|640883769bc5da4a077725646dc9995a|fb61e5b4450dbcaa3fe807db4cb2058d|5           |NULL                |Bom eu já sabia que era,mas é muito bonito.recomendo.|2017-06-20 00:00:00 |2017-06-22 23:19:41    |delivered   |2017-06-05 18:20:00     |2017-06-19 13:18:00          |20170605               |20170620                |20170619                |90470                   |2026-12-24 22:55:19.786108|
+|000688fa7009b3c9fafe4950b37cbc81|f7445b0cae0fd4d05894171adcc55931|da8cabd9ce4f78f6007974686cf6d4e1|5           |Bom                 |Meu sait preferido                                   |2018-06-19 00:00:00 |2018-06-20 04:48:13    |delivered   |2018-06-06 00:42:00     |2018-06-18 12:32:00          |20180606               |20180619                |20180618                |75470                   |2026-12-24 22:55:19.786108|
+|000d524a3c693e342d163912ad74f156|378e9f1b518253964f1e82f349d90b7b|2d4f85e2a666df7f87ce6af544523dc3|4           |NULL                |NULL                                                 |2017-05-17 00:00:00 |2017-05-18 11:39:45    |delivered   |2017-04-29 16:33:00     |2017-05-16 12:25:00          |20170429               |20170517                |20170516                |13178                   |2026-12-24 22:55:19.786108|
++--------------------------------+--------------------------------+--------------------------------+------------+--------------------+-----------------------------------------------------+--------------------+-----------------------+------------+------------------------+-----------------------------+-----------------------+------------------------+------------------------+------------------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0------------------------------
+ review_id                     | 0     
+ order_id                      | 0     
+ customer_id                   | 0     
+ review_score                  | 0     
+ review_comment_title          | 87656 
+ review_comment_message        | 58247 
+ review_creation_date          | 0     
+ review_answer_timestamp       | 0     
+ order_status                  | 0     
+ order_purchase_timestamp      | 0     
+ order_delivered_customer_date | 2865  
+ order_purchase_date_key       | 0     
+ review_creation_date_key      | 0     
+ order_delivered_date_key      | 2865  
+ customer_zip_code_prefix      | 0     
+ _gold_processed_at            | 0     
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|order_status|count|
++------------+-----+
+|     shipped| 1043|
+|    canceled|  609|
+|    approved|    2|
+|    invoiced|  313|
+|     created|    3|
+|   delivered|96361|
+| unavailable|  597|
+|  processing|  296|
++------------+-----+
+
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0--------------------------------------------------
+ min_review_score                    | 1                   
+ max_review_score                    | 5                   
+ range_review_score                  | 4                   
+ min_review_creation_date            | 2016-10-02 00:00:00 
+ max_review_creation_date            | 2018-08-31 00:00:00 
+ range_review_creation_date          | 698                 
+ min_review_answer_timestamp         | 2016-10-07 18:32:28 
+ max_review_answer_timestamp         | 2018-10-29 12:27:35 
+ range_review_answer_timestamp       | 752                 
+ min_order_purchase_timestamp        | 2016-09-04 21:15:00 
+ max_order_purchase_timestamp        | 2018-10-17 17:30:00 
+ range_order_purchase_timestamp      | 773                 
+ min_order_delivered_customer_date   | 2016-10-11 13:46:00 
+ max_order_delivered_customer_date   | 2018-10-17 13:22:00 
+ range_order_delivered_customer_date | 736                 
+ min_order_purchase_date_key         | 20160904            
+ max_order_purchase_date_key         | 20181017            
+ range_order_purchase_date_key       | 20113               
+ min_review_creation_date_key        | 20161002            
+ max_review_creation_date_key        | 20180831            
+ range_review_creation_date_key      | 19829               
+ min_order_delivered_date_key        | 20161011            
+ max_order_delivered_date_key        | 20181017            
+ range_order_delivered_date_key      | 20006               
+
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.dim_products ====================
+1. Printing the Schema
+root
+ |-- product_category_name: string (nullable = true)
+ |-- product_id: string (nullable = true)
+ |-- product_name_length: integer (nullable = true)
+ |-- product_description_length: integer (nullable = true)
+ |-- product_photos_qty: integer (nullable = true)
+ |-- product_weight_g: decimal(7,2) (nullable = true)
+ |-- product_length_cm: decimal(5,2) (nullable = true)
+ |-- product_height_cm: decimal(5,2) (nullable = true)
+ |-- product_width_cm: decimal(5,2) (nullable = true)
+ |-- product_category_name_english: string (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++---------------------+--------------------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+-----------------------------+--------------------------+
+|product_category_name|product_id                      |product_name_length|product_description_length|product_photos_qty|product_weight_g|product_length_cm|product_height_cm|product_width_cm|product_category_name_english|_gold_processed_at        |
++---------------------+--------------------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+-----------------------------+--------------------------+
+|perfumaria           |00066f42aeeb9f3007548bb9d3f33c38|53                 |596                       |6                 |300.00          |20.00            |16.00            |16.00           |perfumery                    |2026-12-24 22:55:23.893751|
+|automotivo           |00088930e925c41fd95ebfe695fd2655|56                 |752                       |4                 |1225.00         |55.00            |10.00            |26.00           |auto                         |2026-12-24 22:55:23.893751|
+|cama_mesa_banho      |0009406fd7479715e4bef61dd91f2462|50                 |266                       |2                 |300.00          |45.00            |15.00            |35.00           |bed_bath_table               |2026-12-24 22:55:23.893751|
+|utilidades_domesticas|000b8f95fcb9e0096488278317764d19|25                 |364                       |3                 |550.00          |19.00            |24.00            |12.00           |housewares                   |2026-12-24 22:55:23.893751|
+|relogios_presentes   |000d9be29b5207b54e86aa1b1ac54872|48                 |613                       |4                 |250.00          |22.00            |11.00            |15.00           |watches_gifts                |2026-12-24 22:55:23.893751|
++---------------------+--------------------------------+-------------------+--------------------------+------------------+----------------+-----------------+-----------------+----------------+-----------------------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0----------------------------
+ product_category_name         | 0   
+ product_id                    | 0   
+ product_name_length           | 610 
+ product_description_length    | 610 
+ product_photos_qty            | 610 
+ product_weight_g              | 2   
+ product_length_cm             | 2   
+ product_height_cm             | 2   
+ product_width_cm              | 2   
+ product_category_name_english | 0   
+ _gold_processed_at            | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0------------------------------------
+ min_product_name_length          | 5        
+ max_product_name_length          | 76       
+ range_product_name_length        | 71       
+ min_product_description_length   | 4        
+ max_product_description_length   | 3992     
+ range_product_description_length | 3988     
+ min_product_photos_qty           | 1        
+ max_product_photos_qty           | 20       
+ range_product_photos_qty         | 19       
+ min_product_weight_g             | 0.00     
+ max_product_weight_g             | 40425.00 
+ range_product_weight_g           | 40425.00 
+ min_product_length_cm            | 7.00     
+ max_product_length_cm            | 105.00   
+ range_product_length_cm          | 98.00    
+ min_product_height_cm            | 2.00     
+ max_product_height_cm            | 105.00   
+ range_product_height_cm          | 103.00   
+ min_product_width_cm             | 6.00     
+ max_product_width_cm             | 118.00   
+ range_product_width_cm           | 112.00   
+
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.dim_sellers ====================
+1. Printing the Schema
+root
+ |-- seller_id: string (nullable = true)
+ |-- seller_zip_code_prefix: string (nullable = true)
+ |-- seller_city: string (nullable = true)
+ |-- seller_state: string (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++--------------------------------+----------------------+-----------+------------+--------------------------+
+|seller_id                       |seller_zip_code_prefix|seller_city|seller_state|_gold_processed_at        |
++--------------------------------+----------------------+-----------+------------+--------------------------+
+|0015a82c2db000af6aaaf3ae2ecb0532|09080                 |santo andre|SP          |2026-12-24 22:55:24.823778|
+|001cca7ae9ae17fb1caed9dfb1094831|29156                 |cariacica  |ES          |2026-12-24 22:55:24.823778|
+|001e6ad469a905060d959994f1b41e4f|24754                 |sao goncalo|RJ          |2026-12-24 22:55:24.823778|
+|002100f778ceb8431b7a1020ff7ab48f|14405                 |franca     |SP          |2026-12-24 22:55:24.823778|
+|003554e2dce176b5555353e4f3555ac8|74565                 |goiania    |GO          |2026-12-24 22:55:24.823778|
++--------------------------------+----------------------+-----------+------------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0---------------------
+ seller_id              | 0   
+ seller_zip_code_prefix | 0   
+ seller_city            | 0   
+ seller_state           | 0   
+ _gold_processed_at     | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
++------------+-----+
+|seller_state|count|
++------------+-----+
+|          SC|  190|
+|          RO|    2|
+|          PI|    1|
+|          AM|    1|
+|          GO|   40|
+|          MT|    4|
+|          SP| 1849|
+|          ES|   23|
+|          PB|    6|
+|          RS|  129|
+|          MS|    5|
+|          MG|  244|
+|          PA|    1|
+|          BA|   19|
+|          SE|    2|
+|          PE|    9|
+|          CE|   13|
+|          RN|    5|
+|          RJ|  171|
+|          MA|    1|
++------------+-----+
+only showing top 20 rows
+
+-----------------------------------------------------------------------
+6. Date Range Check
+No Numerical or DateType column.
+-----------------------------------------------------------------------
+
+==================== globalmart.gold.dim_date ====================
+1. Printing the Schema
+root
+ |-- full_date: date (nullable = true)
+ |-- date_key: integer (nullable = true)
+ |-- year: integer (nullable = true)
+ |-- quarter: integer (nullable = true)
+ |-- month: integer (nullable = true)
+ |-- day_of_week: integer (nullable = true)
+ |-- is_weekend: boolean (nullable = true)
+ |-- _gold_processed_at: timestamp (nullable = true)
+
+-----------------------------------------------------------------------
+2. Get First Five Rows
++----------+--------+----+-------+-----+-----------+----------+--------------------------+
+|full_date |date_key|year|quarter|month|day_of_week|is_weekend|_gold_processed_at        |
++----------+--------+----+-------+-----+-----------+----------+--------------------------+
+|2016-09-04|20160904|2016|3      |9    |1          |true      |2026-12-24 22:55:05.307643|
+|2016-09-05|20160905|2016|3      |9    |2          |false     |2026-12-24 22:55:05.307643|
+|2016-09-06|20160906|2016|3      |9    |3          |false     |2026-12-24 22:55:05.307643|
+|2016-09-07|20160907|2016|3      |9    |4          |false     |2026-12-24 22:55:05.307643|
+|2016-09-08|20160908|2016|3      |9    |5          |false     |2026-12-24 22:55:05.307643|
++----------+--------+----+-------+-----+-----------+----------+--------------------------+
+only showing top 5 rows
+
+-----------------------------------------------------------------------
+3. Grain/Duplicate Check
+No Duplicates✅
+-----------------------------------------------------------------------
+4. Null Count Check
+-RECORD 0-----------------
+ full_date          | 0   
+ date_key           | 0   
+ year               | 0   
+ quarter            | 0   
+ month              | 0   
+ day_of_week        | 0   
+ is_weekend         | 0   
+ _gold_processed_at | 0   
+
+-----------------------------------------------------------------------
+5. Category Check
+No String Columns.
+No Suitable String Columns to Check.
+-----------------------------------------------------------------------
+6. Date Range Check
+-RECORD 0-----------------------
+ min_full_date     | 2016-09-04 
+ max_full_date     | 2018-11-12 
+ range_full_date   | 799        
+ min_date_key      | 20160904   
+ max_date_key      | 20181112   
+ range_date_key    | 20208      
+ min_year          | 2016       
+ max_year          | 2018       
+ range_year        | 2          
+ min_quarter       | 1          
+ max_quarter       | 4          
+ range_quarter     | 3          
+ min_month         | 1          
+ max_month         | 12         
+ range_month       | 11         
+ min_day_of_week   | 1          
+ max_day_of_week   | 7          
+ range_day_of_week | 6          
+
+-----------------------------------------------------------------------
