@@ -2,17 +2,14 @@
 
 # Global Mart Lakehouse
 
-**An open-source data lakehouse foundation on Kubernetes: MinIO object storage, MySQL, and a standalone Hive Metastore, all defined as code.**
+**An open-source data lakehouse on Kubernetes: SQL Server to Bronze, Silver and Gold Apache Iceberg tables on MinIO, catalogued in Hive Metastore.**
 
-![Release](https://img.shields.io/badge/release-v0.1.0-blue)
-![Phase](https://img.shields.io/badge/phase%201-infrastructure%20complete-brightgreen)
+![Sprint](https://img.shields.io/badge/sprint%202-lakehouse%20complete-brightgreen)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-k3s-326CE5?logo=kubernetes&logoColor=white)
 ![MinIO](https://img.shields.io/badge/MinIO-S3--compatible-C72E49?logo=minio&logoColor=white)
+![Iceberg](https://img.shields.io/badge/Apache%20Iceberg-1.12.0-2C9CDA)
+![Spark](https://img.shields.io/badge/PySpark-3.5.5-E25A1C?logo=apachespark&logoColor=white)
 ![Hive](https://img.shields.io/badge/Hive%20Metastore-4.0.0-FDEE21?logo=apachehive&logoColor=black)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-custom%20image-2496ED?logo=docker&logoColor=white)
-
-<img src="docs/images/phase1-architecture.svg" alt="Phase 1 architecture: MinIO, MySQL and Hive Metastore on Kubernetes" width="900">
 
 </div>
 
@@ -22,16 +19,11 @@
 
 | Area | Status |
 |---|---|
-| **Phase 1: Infrastructure foundation** (this repo, `v0.1.0`) | ✅ Delivered |
-| Persistence validation and object storage usage (Phase 2) | 🔜 Next |
-| Source database: Brazilian e-commerce on SQL Server, deployed on Kubernetes | 🔄 In progress (manifests, bootstrap and smoke test written) |
-| MSSQL → MinIO Parquet export (Bronze layer) | 🔄 Drafted, not yet working end to end |
-| Silver and Gold layers | 📋 Planned |
-| Compute engines (Spark / Trino / Flink) | 📋 Planned |
-| Apache Iceberg table format | 📋 Planned |
-| Helm packaging of the platform | 📋 Planned |
-
-> **Honest scope note:** the **platform layer** (Phase 1) is complete. No data has been successfully ingested into the lake yet and no compute engine is deployed. A SQL Server source database and an MSSQL → MinIO export pipeline are in progress (see below). The business discovery work (stakeholders, BEAM\* events, conceptual model) is done and is summarised below, and it drives what gets built next.
+| Sprint 0: discovery and business modelling | ✅ Delivered |
+| Sprint 1: Kubernetes infrastructure (`v0.1.0`) | ✅ Delivered |
+| Sprint 2: Bronze, Silver and Gold layers for the Brazilian dataset | ✅ Delivered |
+| Bangladesh MySQL, CSV and external sources | 📋 Planned |
+| Orchestration, Trino, BI, governance, Helm | 📋 Planned |
 
 ## Why This Project Exists
 
@@ -41,21 +33,25 @@ The result is that leadership cannot see the whole business in one place. There 
 
 **Global Mart** needs one trusted data platform that brings the data of all its marts together so the company can operate and be analyzed as a single business. This repository builds that platform without depending on any cloud vendor.
 
-It is built **foundation first**: a business-driven design (BEAM* events and a conceptual model) comes before the technology, and the platform starts with reliable storage, a metadata catalog, and automation, before any data or compute is added.
+It is built **foundation first**: a business-driven design (BEAM* events and a conceptual model) comes before the technology, and the platform starts with reliable storage, a metadata catalog, and automation, before data and compute are added.
 
-**foundation first**: leadership can answer cross-country questions, such as how each country is performing and how products, customers, and channels compare, from one consistent source instead of separate systems.
+The goal is that leadership can answer cross-country questions, such as how each country is performing and how products, customers, and channels compare, from one consistent source instead of separate systems.
 
 ## What Is Built Today
 
 | Component | Kubernetes object | Details |
 |---|---|---|
-| **MinIO** | StatefulSet + headless Service | S3-compatible object storage, 50Gi PVC, API `:9000`, console `:9090`, readiness/liveness probes |
+| **MinIO** | StatefulSet + headless Service | S3-compatible object storage, pinned image, 50Gi PVC, API `:9000`, console `:9090`, readiness/liveness probes |
 | **MySQL 8.0** | StatefulSet + headless Service | Metastore backend, 10Gi PVC, `fsGroup` set for volume permissions, probes, CPU/memory requests and limits |
 | **Hive Metastore 4.0.0** | Deployment + ClusterIP Service | Metastore-only (no HiveServer2, HDFS, or YARN), Thrift on `:9083`, schema created by an init container |
-| **Custom Hive image** | `docker/hive-metastore/Dockerfile` | Extends `apache/hive:4.0.0` with the MySQL JDBC driver (8.3.0) and `envsubst` |
+| **Custom Hive image** | `docker/hive-metastore/Dockerfile` | Extends `apache/hive:4.0.0` with the MySQL JDBC driver (8.3.0), S3A libraries and `envsubst` |
 | **Configuration** | ConfigMaps | `storage-env` (shared names and ports) and `hive-site-config` (templated `hive-site.xml`) |
 | **Secrets** | Kubernetes Secrets | MySQL and MinIO credentials, kept out of Git |
-| **SQL Server source** (in progress) | StatefulSet + headless Service | SQL Server 2022 (Developer edition) in the `datasets` namespace, 2Gi PVC, 2 CPU / 2Gi memory, SA password from a Secret |
+| **SQL Server source** | StatefulSet + headless Service | SQL Server 2022 (Developer edition) in the `datasets` namespace, 2Gi PVC, 2 CPU / 2Gi memory, SA password from a Secret |
+| **Ingestion** | Python + PyIceberg | SQL Server to Bronze Iceberg tables |
+| **Apache Spark (PySpark 3.5.5)** | Local mode, outside the cluster | Builds and verifies the Silver and Gold layers |
+| **Apache Iceberg** | Table format | Bronze, Silver and Gold tables, catalogued in Hive Metastore |
+| **RBAC** | ServiceAccount, Role, RoleBinding | `lakehouse-viewer`, limited to get/list on pods and services in `storage` |
 | **Smoke test** | Job | Verifies DNS and TCP reachability of MySQL and MinIO |
 | **Automation** | Bash scripts | Idempotent bootstrap with readiness waits and smoke test, plus a teardown script |
 
@@ -64,11 +60,13 @@ It is built **foundation first**: a business-driven design (BEAM* events and a c
 - **Right workload type for the job:** stateful services (MinIO, MySQL) run as **StatefulSets** with **headless Services** for stable DNS identities. Hive Metastore, which is stateless, is a Deployment.
 - **Durable by design:** data lives on PersistentVolumeClaims (`local-path` storage class), so it outlives pod restarts.
 - **Credentials stay out of config and Git:** the Hive config is a **template** (`hive-site.xml.template`). The init container injects the database username and password from a Secret using `envsubst`, so credentials are never stored in the ConfigMap. Secret manifests are excluded by `.gitignore`.
-- **Metastore-only Hive:** Hive runs purely as a shared metadata service that Spark, Trino, or Flink can later reuse. Metadata lives in MySQL, and table data will live in MinIO, so each concern is decoupled.
+- **Metastore-only Hive:** Hive runs purely as a shared metadata service that Spark uses today and Trino or Flink can reuse later. Metadata lives in MySQL, and table data lives in MinIO, so each concern is decoupled.
 - **Self-initialising schema:** an init container runs `schematool --initOrUpgradeSchema` before the metastore starts.
 - **Health and resource management:** readiness and liveness probes on every service, and resource requests/limits on MySQL and Hive.
 - **Config over hard-coding:** the smoke test builds service FQDNs from the `storage-env` ConfigMap instead of hard-coded names.
 - **Safe, repeatable automation:** scripts use `set -euo pipefail` and `kubectl apply`, so re-running them is safe. The bootstrap script waits for pods to become ready, then runs the smoke test and prints the job logs on failure.
+
+![Architecture after Sprint 2, with Spark implemented](docs/images/phase1-architecture.svg)
 
 ### Bootstrap flow
 
@@ -102,52 +100,134 @@ sequenceDiagram
     K->>H: Readiness and liveness checks on port 9083
 ```
 
-## In Progress: Source Database and Bronze Ingestion
-
-The first source is the **Brazilian e-commerce** dataset, hosted in a SQL Server instance on the same cluster, from which tables are exported to MinIO as **Parquet** (the Bronze/raw layer).
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[(SQL Server 2022<br/>BrazilianECommerce<br/>StatefulSet, namespace: datasets)] -->|"ingestion Job<br/>sqlcmd runs export SQL"| B[External tables<br/>PolyBase, Parquet format]
-    B -->|S3 API| C[(MinIO<br/>Bronze / raw layer)]
-    style B stroke-dasharray: 5 5
-    style C stroke-dasharray: 5 5
+    S[(SQL Server 2022<br/>BrazilianECommerce)] -->|Python + PyIceberg| B[Bronze<br/>raw Iceberg tables]
+    B -->|PySpark| SI[Silver<br/>cleaned]
+    SI -->|PySpark| G[Gold<br/>dimensions and facts]
+    B & SI & G --- M[(MinIO<br/>Parquet + metadata files)]
+    B & SI & G -.- H[Hive Metastore<br/>Iceberg catalog]
+    H --- DB[(MySQL)]
+```
+
+MinIO, MySQL, Hive Metastore and SQL Server run on k3s. The pipeline scripts run outside the cluster and reach the services through port-forwarding.
+
+## Source Database and Bronze Ingestion
+
+The first source is the **Brazilian e-commerce** dataset, hosted in a SQL Server instance on the same cluster. Its tables are loaded into MinIO as **Iceberg tables backed by Parquet files** (the Bronze/raw layer).
+
+```mermaid
+flowchart LR
+    A[(SQL Server 2022<br/>BrazilianECommerce<br/>StatefulSet, namespace: datasets)] -->|"Python ingestion<br/>pymssql + SQLAlchemy"| B[PyArrow tables]
+    B -->|PyIceberg| C[(MinIO<br/>Bronze Iceberg tables)]
+    C -.- H[Hive Metastore<br/>catalog]
 ```
 
 | Piece | State |
 |---|---|
-| SQL Server StatefulSet, Service, namespace, env ConfigMap | Written; `bootstrap-datasets.sh` applies them and runs a smoke test |
-| Export SQL (create external data source, Parquet file format, one external table per source table) | Drafted in `datasets/scripts/SQL/` |
-| Ingestion Job (`sqlcmd` runs the export SQL inside the cluster) | Drafted in `datasets/manifests/tools/` |
+| SQL Server StatefulSet, Service, namespace, env ConfigMap | Built; see Getting Started for the deploy commands |
+| Python ingestion of nine tables | Built; replaces the earlier PolyBase export approach |
+| Bronze profiling | Built, with saved output |
 | Loading the dataset into SQL Server | Not yet automated or documented |
-| End-to-end run (Parquet files visible in MinIO) | **Not yet validated** |
 
-## Planned: Table Format and Packaging
+[`ingest-mssql-to-minio.py`](src/bronze/ingest-mssql-to-minio.py) copies nine source tables into `bronze.*` Iceberg tables and adds `_ingested_at` and `_source_table` columns.
 
-These are design intentions, not implemented yet.
+- `olist_orders` loads **incrementally**, appending rows with an `order_purchase_timestamp` later than the current maximum.
+- The other eight tables are fully overwritten on each run.
 
-**Apache Iceberg (table format).** The planned file format is Parquet in MinIO (nothing is stored there yet). The plan is to add Iceberg on top, using the existing Hive Metastore as the catalog, so the Silver/Gold layers get ACID transactions, schema evolution, partitioning, and time travel. It was deliberately deferred from Sprint 1 so the foundation stayed minimal and verifiable first.
+[`profile-table-before-cleaning.py`](src/silver/profile-table-before-cleaning.py) profiles schema, grain, nulls, categories and ranges before any cleaning rule is written.
 
-**Helm (deployment packaging).** Phase 1 uses plain YAML manifests applied by a bootstrap script. The next stage is to move the components into Helm charts, so installs become versioned, parameterised (image tags, storage sizes, credentials via values), and repeatable across environments, replacing the script-driven `kubectl apply` flow.
+## The Pipeline
+
+### Silver: cleaning
+
+[`build-silver.py`](src/silver/build-silver.py) is configuration-driven: each table declares the transformations it needs.
+
+| Table | Rules |
+|---|---|
+| customers, sellers | Zip prefixes padded to 5 characters, city names trimmed and lowercased |
+| orders | Estimated delivery cast to a date |
+| order items, payments | Numeric types enforced, money as `decimal(10,2)` |
+| reviews | One row per `(review_id, order_id)`, keeping the latest answer |
+| geolocation | Exact coordinate repeats removed, then one averaged point per zip prefix |
+| products | English category joined in, missing categories set to `unknown` |
+
+Profiling at Bronze drove these rules. For example, geolocation had 981,148 rows beyond one per zip prefix, and reviews had 814 beyond one per `review_id`.
+
+### Gold: dimensional model
+
+[`build-gold.py`](src/gold/build-gold.py) produces:
+
+| Table | Grain |
+|---|---|
+| `fact_order_items` | `order_id`, `order_item_id` |
+| `fact_order_payments` | `order_id`, `payment_sequential` |
+| `fact_order_reviews` | `review_id`, `order_id` |
+| `dim_customers` | `customer_id` |
+| `dim_products` | `product_id` |
+| `dim_sellers` | `seller_id` |
+| `dim_geolocation` | zip code prefix |
+| `dim_date` | calendar day |
+
+## Data Quality
+
+The verification scripts stop on a failed assertion. The saved runs show every check passing.
+
+- **Silver:** non-negative prices and freight, review scores from 1 to 5, no null categories, 5-character zip prefixes, standardised city names, and expected grain.
+- **Gold:** fact row counts match Silver, price and freight totals match Silver, and fact and date keys are unique.
+
+Evidence: [Bronze profile](docs/phase-02-lakehouse/proofs/bronze/bronze-profile.txt) · [Silver checks](docs/phase-02-lakehouse/proofs/silver/verify-silver.txt) · [Gold checks](docs/phase-02-lakehouse/proofs/gold/verify-gold.txt)
+
+## Sample Results
+
+Top product categories by item value including freight (BRL), across all order statuses:
+
+| Category | Value | Items |
+|---|---:|---:|
+| health_beauty | 1,441,248.07 | 9,670 |
+| watches_gifts | 1,305,541.61 | 5,991 |
+| bed_bath_table | 1,241,681.72 | 11,115 |
+| sports_leisure | 1,156,656.48 | 8,641 |
+| computers_accessories | 1,059,272.40 | 7,827 |
+
+Credit card is the largest payment type by value (about BRL 12.5M), averaging 3.5 installments.
+
+## Iceberg Features Demonstrated
+
+[`demo-iceberg-features.py`](src/gold/demo-iceberg-features.py) uses a test row in `dim_sellers` to show:
+
+- **MERGE (upsert):** the first merge inserts, the second updates the same row.
+- **Time travel:** the earlier snapshot returns 3,095 rows, the current table 3,096.
+- **Snapshot history:** append, overwrite and delete operations are recorded. The test row is deleted at the end.
+
+[Saved output](docs/phase-02-lakehouse/proofs/iceberg/iceberg_demo.txt)
+
+## Table Format and Packaging
+
+**Apache Iceberg (implemented).** Bronze, Silver and Gold are Iceberg tables with Parquet data files in MinIO, using Hive Metastore as the catalog. This brings atomic commits, snapshots and time travel. It was deliberately deferred from Sprint 1 and added in Sprint 2.
+
+**Helm (planned).** Deployment still uses plain YAML manifests and scripts. The next stage is to move the components into Helm charts, so installs become versioned, parameterised (image tags, storage sizes, credentials via values) and repeatable across environments.
 
 ```mermaid
 flowchart LR
-    subgraph Now["Phase 1 (built)"]
+    subgraph Now["Built"]
         N1[Plain YAML manifests] --> N2[bootstrap_storage.sh]
+        S[Spark] --> I[Iceberg tables]
+        I --> M[(MinIO + Hive Metastore)]
     end
     subgraph Next["Planned"]
         P1[Helm charts<br/>+ values per environment]
-        P2[Iceberg tables<br/>catalog: Hive Metastore]
-        P3[Spark / Trino]
+        T[Trino]
     end
     N2 -.->|replaced by| P1
-    P3 -.-> P2
-    P2 -.-> N3[(MinIO + Hive Metastore)]
+    T -.-> I
 ```
 
-## Planned Data Model
+## Business Data Model
 
-Requirements were captured with **BEAM\*** (Business Event Analysis and Modeling) workshops in Sprint 0. Six business events were identified and designed to share **conformed dimensions**, which will form the Gold layer.
+Requirements were captured with **BEAM\*** (Business Event Analysis and Modeling) workshops in Sprint 0. Six business events were identified and designed to share **conformed dimensions**, which guide the Gold layer.
 
 ```mermaid
 flowchart TB
@@ -175,7 +255,7 @@ flowchart TB
     E3 & E4 --> D6
 ```
 
-> The diagram is a simplified view of the Sprint 0 conceptual model, not an implemented schema.
+> The diagram is a simplified view of the Sprint 0 conceptual model, not the implemented schema. So far Gold covers the sales side of this model (orders, payments, reviews) for Brazil.
 
 | Event | Event type | Grain |
 |---|---|---|
@@ -188,156 +268,9 @@ flowchart TB
 
 **Planned data sources:** Brazilian and Bangladesh e-commerce databases, CRM/product/store/POS CSV exports, and external datasets (Mexico import/export trade data, Retail Transactions, Global Superstore).
 
-## Repository Structure
-
-```text
-global-mart-lakehouse/
-├── datasets/                            # Source datasets (in progress)
-│   ├── manifests/                       # SQL Server StatefulSet, Service, namespace, ingestion Job
-│   └── scripts/                         # Bootstrap/teardown, export SQL, cert helper
-├── docker/
-│   └── hive-metastore/Dockerfile        # Hive 4.0.0 + MySQL JDBC driver
-├── docs/
-│   ├── images/                          # README visuals
-│   └── phase-01-infrastructure/         # Design doc, phase README, release notes
-└── infrastructure/
-    ├── manifests/
-    │   ├── base/                        # Namespaces, shared environment ConfigMap
-    │   ├── storage/
-    │   │   ├── minio/                   # StatefulSet + headless Service
-    │   │   └── mysql/                   # StatefulSet + headless Service
-    │   ├── metastore/hive/              # ConfigMap, Deployment, Service
-    │   ├── networking/                  # Ingress (draft, not applied by bootstrap)
-    │   ├── secrets/                     # Secret handling notes (secret files are git-ignored)
-    │   └── tools/                       # Smoke-test Job, debug pod
-    └── scripts/storage/
-        ├── bootstrap_storage.sh         # Deploy + wait + smoke test
-        └── delete-resources.sh          # Teardown
-```
-
-## Getting Started
-
-### Prerequisites
-
-- A Linux machine or VM with **Docker** and a single-node **k3s** cluster (`kubectl` configured)
-- Enough free disk for the PVCs (50Gi MinIO + 10Gi MySQL)
-
-### 1. Build the Hive Metastore image
-
-```bash
-docker build -t globalmart/hive-metastore:4.0.0-mysql docker/hive-metastore
-
-# k3s uses containerd, so import the image into the cluster
-docker save globalmart/hive-metastore:4.0.0-mysql | sudo k3s ctr images import -
-```
-
-### 2. Create namespaces
-
-```bash
-kubectl apply -f infrastructure/manifests/base/namespaces.yaml
-```
-
-### 3. Create secrets (never committed)
-
-Create these two Secrets in the `storage` namespace. The key names below are the ones the manifests read.
-
-```bash
-kubectl -n storage create secret generic mysql-secret \
-  --from-literal=MYSQL_ROOT_PASSWORD='<choose-a-password>' \
-  --from-literal=MYSQL_USERNAME='root' \
-  --from-literal=MYSQL_DATABASE='metastore'
-
-kubectl -n storage create secret generic minio-secret \
-  --from-literal=MINIO_ROOT_USER='<choose-a-user>' \
-  --from-literal=MINIO_ROOT_PASSWORD='<choose-a-password>'
-```
-
-The bootstrap script applies secrets from git-ignored files (`infrastructure/manifests/secrets/.mysql-secret.yaml` and `.minio-secret.yaml`). If you create them with `kubectl` as above, remove or comment out the "Applying Secrets" block in the script. See [`manifests/secrets/README.md`](infrastructure/manifests/secrets/README.md) for details.
-
-### 4. Create the local environment file
-
-The script reads resource names from a git-ignored file, `infrastructure/scripts/storage/env/.storage.env`:
-
-```bash
-mkdir -p infrastructure/scripts/storage/env
-cat > infrastructure/scripts/storage/env/.storage.env <<'ENV'
-MYSQL_APP=mysql-hms
-MINIO_APP=minio
-ENV
-```
-
-### 5. Deploy
-
-```bash
-bash infrastructure/scripts/storage/bootstrap_storage.sh
-```
-
-The script applies everything in order, waits for MySQL and MinIO to be ready, and runs the smoke-test Job.
-
-### 6. Check the result
-
-```bash
-kubectl -n storage get pods,pvc,svc
-kubectl -n storage logs job/storage-smoke-test
-
-# MinIO console at http://localhost:9090
-kubectl -n storage port-forward pod/minio-0 9090:9090
-```
-
-### Tear down
-
-```bash
-bash infrastructure/scripts/storage/delete-resources.sh
-```
-
-## Validation Performed (v0.1.0)
-
-As recorded in the [release notes](docs/phase-01-infrastructure/RELEASE_NOTES_v0.1.0.md):
-
-- Bootstrap script runs cleanly
-- All pods reach `Running`
-- Smoke-test Job passes (DNS and TCP checks)
-- PersistentVolumeClaims stay bound across restarts
-- Secrets are not committed to source control
-
-## Known Limitations and Next Steps
-
-Being upfront about what is intentionally unfinished:
-
-- **Plain manifests, no Helm yet:** deployment is script-driven `kubectl apply`. Helm packaging is the next planned step.
-- **No table format yet:** Iceberg is planned but not implemented.
-- **Single node, single replica:** no high availability, by design for this phase.
-- **Unpinned MinIO image:** `minio/minio:latest` should be pinned to a specific version.
-- **Credentials:** the Hive Metastore currently connects to MySQL with the root account. A dedicated least-privilege database user is planned.
-- **Ingress is a draft:** `infrastructure/manifests/networking/ingress.yaml` is not applied by the bootstrap script. MinIO is reached through port-forwarding for now.
-- **Ingestion is unfinished:** the MSSQL → MinIO export is drafted but not validated, and the dataset load step is not automated yet.
-- **No end-to-end data test yet:** persistence validation and writing real objects to MinIO are the focus of Phase 2.
-
-## Roadmap
-
-- [x] **Phase 0:** Stakeholders, BEAM\* business events, conceptual model, source assessment
-- [x] **Phase 1:** Kubernetes infrastructure foundation (`v0.1.0`)
-- [ ] **Phase 2:** Persistence validation and object storage usage
-- [ ] **Helm:** package MinIO, MySQL, and Hive Metastore as Helm charts with per-environment values
-- [ ] **In progress:** batch ingestion of the Brazilian e-commerce dataset into a Bronze (raw) layer as Parquet
-- [ ] Compute engines (Spark, Trino) using the shared Hive Metastore
-- [ ] **Apache Iceberg** tables for the Silver/Gold layers, using Hive Metastore as the catalog
-- [ ] Silver layer: cleaning, standardisation, data quality checks
-- [ ] Gold layer: dimensional models from the BEAM\* events
-- [ ] Orchestration, BI dashboards, and governance
-
 ## Documentation Highlights
 
 Before writing any infrastructure code, the project was documented the way a real data team would: discovery first, architecture second, implementation third. Each stage has its own document in [`docs/`](docs/).
-
-```mermaid
-flowchart LR
-    A["Sprint 0<br/>Discovery"] --> B["BEAM* workshops<br/>6 business events"]
-    B --> C["Sprint 1<br/>Architecture and tooling decisions"]
-    C --> D["Phase 1<br/>Infrastructure (v0.1.0)"]
-    D --> E["Next<br/>Ingestion, Silver/Gold"]
-    style E stroke-dasharray: 5 5
-```
 
 <table>
   <tr>
@@ -387,19 +320,125 @@ flowchart LR
 - **Tooling decisions with trade-offs:** MinIO over a relational database and HDFS, Parquet as the file format, MySQL as the metastore backend, and Iceberg/Delta deliberately deferred.
 - **Scope control:** clear in-scope and out-of-scope lists, a definition of done, and a risks, trade-offs, and deferred-items table.
 
+## Repository Structure
+
+```text
+global-mart-lakehouse/
+├── datasets/          # SQL Server manifests and scripts
+├── docker/            # Custom Hive Metastore image
+├── docs/              # Sprint documents, images, proofs
+├── infrastructure/    # MinIO, MySQL, Hive manifests and scripts
+├── rbac/              # Read-only role and permission test
+├── src/
+│   ├── bronze/        # Ingestion
+│   ├── silver/        # Profiling, cleaning, verification
+│   └── gold/          # Modelling, verification, Iceberg demo
+└── requirements.txt
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Linux with Docker and single-node k3s
+- Python 3, Java (for Spark 3.5) and the MinIO client `mc`
+- At least 2 CPUs and 2Gi memory free for SQL Server, plus the other services
+- The Olist Brazilian e-commerce data already loaded into a `BrazilianECommerce` database. This repository does not automate that load.
+
+### 1. Build the Hive image
+
+```bash
+docker build -t globalmart/hive-metastore:4.0.0-mysql-s3a docker/hive-metastore
+docker save globalmart/hive-metastore:4.0.0-mysql-s3a | sudo k3s ctr images import -
+```
+
+### 2. Create namespaces and secrets
+
+```bash
+kubectl apply -f infrastructure/manifests/base/namespaces.yaml
+kubectl apply -f datasets/manifests/base/dataset-namespace.yaml
+```
+
+The bootstrap script expects git-ignored files `.mysql-secret.yaml` and `.minio-secret.yaml` in `infrastructure/manifests/secrets/`. They define:
+
+| Secret | Namespace | Keys |
+|---|---|---|
+| `mysql-secret` | `storage` | `MYSQL_ROOT_PASSWORD`, `MYSQL_USERNAME`, `MYSQL_DATABASE` |
+| `minio-secret` | `storage` | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` |
+| `brazilian-mssql-secret` | `datasets` | `MSSQL_SA_PASSWORD` |
+
+### 3. Deploy
+
+```bash
+mkdir -p infrastructure/scripts/storage/env
+printf 'MYSQL_APP=mysql-hms\nMINIO_APP=minio\n' > infrastructure/scripts/storage/env/.storage.env
+bash infrastructure/scripts/storage/bootstrap_storage.sh
+
+kubectl -n datasets create secret generic brazilian-mssql-secret \
+  --from-literal=MSSQL_SA_PASSWORD='<password>'
+kubectl apply -f datasets/manifests/base/datasets-env.yaml
+kubectl apply -f datasets/manifests/storage/brazilian/mssql-headless.yaml
+kubectl apply -f datasets/manifests/storage/brazilian/datasets-mssql.yaml
+```
+
+### 4. Port-forward (each in its own terminal)
+
+```bash
+kubectl -n storage port-forward svc/minio-service 9000:9000
+kubectl -n storage port-forward svc/hive-metastore-service 9083:9083
+kubectl -n datasets port-forward pod/datasets-mssql-0 1433:1433
+```
+
+### 5. Prepare the environment
+
+Create a `.env` file in the repository root containing `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` and `MSSQL_SA_PASSWORD`. Then:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+mc alias set local http://localhost:9000 '<user>' '<password>'
+mc mb --ignore-existing local/globalmart-lakehouse
+```
+
+### 6. Run the pipeline
+
+```bash
+python src/bronze/ingest-mssql-to-minio.py
+python src/silver/profile-table-before-cleaning.py
+python src/silver/build-silver.py
+python src/silver/verify-silver.py
+python src/gold/build-gold.py
+python src/gold/verify-gold.py
+python src/gold/demo-iceberg-features.py   # optional, writes and removes a test row
+```
+
+## Known Limitations
+
+- **No orchestration:** scripts are run by hand, in order.
+- **One source so far:** only the Brazilian dataset is ingested.
+- **Source loading** the data load is not automated.
+- **Security:** the metastore connects to MySQL as root.
+- **Single node, single replica:** no high availability.
+
+## Roadmap
+
+- [x] Sprint 0: discovery and business modelling
+- [x] Sprint 1: infrastructure foundation
+- [x] Sprint 2: Iceberg lakehouse with Bronze, Silver and Gold
+- [ ] Automated source loading and orchestration
+- [ ] CDC or `updated_at`-based incremental loads with MERGE
+- [ ] More sources, starting with Bangladesh
+- [ ] Trino and BI dashboards
+- [ ] Helm packaging and governance
+
 ## Documentation
 
 | Document | Purpose |
 |---|---|
-| [Sprint 0: discovery](docs/phase-00-discovery/Sprint0_Documentation.pdf) | Stakeholders, business events, conceptual model, data source assessment |
+| [Sprint 0](docs/phase-00-discovery/Sprint0_Documentation.pdf) | Stakeholders, business events, conceptual model, sources |
 | [BEAM* canvases](docs/phase-00-discovery/BEAM_Workshop_Canvas.pdf) | One canvas per business event |
-| [Business events (7Ws)](docs/phase-00-discovery/Business_Events_Documentation.pdf) | 7Ws documentation for each event |
-| [Event example tables](docs/phase-00-discovery/Business_Events_Tables.xlsx) | Example data per event with BEAM* dimension tags and edge cases, plus the event-by-dimension matrix |
-| [Sprint 1: architecture](docs/phase-01-infrastructure/Sprint1_Documentation.pdf) | Target architecture, tooling decisions, definition of done |
-| [Design document](docs/phase-01-infrastructure/DESIGN.md) | Scope, architecture, and rationale for Phase 1 |
-| [Phase 1 overview](docs/phase-01-infrastructure/README.md) | What Phase 1 delivers and how it is validated |
-| [Release notes v0.1.0](docs/phase-01-infrastructure/RELEASE_NOTES_v0.1.0.md) | Exact scope and outcomes of the release |
-
-## What I Learned
-
-Kubernetes StatefulSets, headless Services and stable DNS, PersistentVolumeClaims and pod-versus-data lifecycles, init containers, ConfigMap/Secret separation, building and layering custom Docker images, and writing safe, idempotent infrastructure scripts.
+| [Business events](docs/phase-00-discovery/Business_Events_Documentation.pdf) | 7Ws for each event |
+| [Event tables](docs/phase-00-discovery/Business_Events_Tables.xlsx) | Example data and event-by-dimension matrix |
+| [Sprint 1](docs/phase-01-infrastructure/Sprint1_Documentation.pdf) | Architecture and tooling decisions |
+| [Design](docs/phase-01-infrastructure/DESIGN.md) · [Release notes](docs/phase-01-infrastructure/RELEASE_NOTES_v0.1.0.md) | Sprint 1 scope and release |
+| [Sprint 2](docs/phase-02-lakehouse/Sprint2Documentation.pdf) | Lakehouse layers |
